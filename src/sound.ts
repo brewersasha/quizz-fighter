@@ -1,4 +1,4 @@
-/* Quizz Fighter sound: 16-bit style effects and countdown music, synthesised with
+/* Quizz Fighter sound: short game effects (no background music), synthesised with
    the Web Audio API (square/triangle oscillators + noise), so no audio files ship. */
 
 const MUTE_KEY = 'trivia-builder:muted'
@@ -54,7 +54,6 @@ export function setMuted(value: boolean) {
     // Storage may be unavailable; the setting just won't persist.
   }
   if (master && ctx) master.gain.setTargetAtTime(value ? 0 : 0.5, ctx.currentTime, 0.02)
-  if (value) stopMusic()
   listeners.forEach((listener) => listener(value))
 }
 
@@ -123,10 +122,6 @@ function kick(at: number, volume = 0.5) {
 function snare(at: number, volume = 0.18) {
   noise(at, 0.12, { volume, highpass: 1500 })
   tone(at, 220, 0.06, { wave: 'triangle', volume: volume * 0.8, slideTo: 120 })
-}
-
-function hat(at: number, volume = 0.05) {
-  noise(at, 0.03, { volume, highpass: 7000 })
 }
 
 /** Plays notes back to back: [note, beats] with an optional rest written as "-". */
@@ -238,59 +233,4 @@ export function play(effect: Sfx) {
       }
       break
   }
-}
-
-// ---------------------------------------------------------------- countdown music
-
-// Am – F – G – E, four bars of sixteenths: bass on triangle, arpeggio on square, light drums.
-const CHORDS: { bass: string; arp: string[] }[] = [
-  { bass: 'A2', arp: ['A4', 'C5', 'E5', 'A5'] },
-  { bass: 'F2', arp: ['F4', 'A4', 'C5', 'F5'] },
-  { bass: 'G2', arp: ['G4', 'B4', 'D5', 'G5'] },
-  { bass: 'E2', arp: ['E4', 'G#4', 'B4', 'E5'] },
-]
-const LEAD = ['E5', '-', 'E5', 'D5', 'C5', '-', 'A4', '-', 'C5', '-', 'D5', '-', 'E5', '-', '-', '-']
-
-let musicTimer: number | null = null
-let nextStepAt = 0
-let stepIndex = 0
-let tempo = 150
-
-function scheduleStep(at: number, index: number) {
-  const bar = Math.floor(index / 16) % CHORDS.length
-  const sixteenth = index % 16
-  const chord = CHORDS[bar]
-  const step = 60 / tempo / 4
-
-  if (sixteenth % 2 === 0) tone(at, hz(sixteenth % 4 === 0 ? chord.bass : chord.bass.replace(/\d/, (octave) => String(Number(octave) + 1))), step * 1.8, { wave: 'triangle', volume: 0.22 })
-  tone(at, hz(chord.arp[sixteenth % 4]), step * 0.7, { wave: 'square', volume: 0.045 })
-  const lead = LEAD[sixteenth]
-  if (bar % 2 === 1 && lead !== '-') tone(at, hz(lead), step * 1.6, { wave: 'square', volume: 0.06 })
-
-  if (sixteenth % 8 === 0) kick(at, 0.32)
-  if (sixteenth % 8 === 4) snare(at, 0.1)
-  if (sixteenth % 2 === 1) hat(at)
-}
-
-/** Starts (or speeds up) the countdown loop. `urgent` = last seconds: faster tempo. */
-export function startMusic(urgent = false) {
-  tempo = urgent ? 190 : 150
-  const context = audio()
-  if (!context || muted || musicTimer !== null) return
-  nextStepAt = context.currentTime + 0.05
-  stepIndex = 0
-  // Look-ahead scheduler: a timer wakes every 25 ms and queues notes due in the next 120 ms.
-  musicTimer = window.setInterval(() => {
-    if (!ctx) return
-    while (nextStepAt < ctx.currentTime + 0.12) {
-      scheduleStep(nextStepAt, stepIndex)
-      nextStepAt += 60 / tempo / 4
-      stepIndex += 1
-    }
-  }, 25)
-}
-
-export function stopMusic() {
-  if (musicTimer !== null) window.clearInterval(musicTimer)
-  musicTimer = null
 }

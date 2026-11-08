@@ -31,8 +31,8 @@
   --radius: 6px;
   --radius-lg: 8px;
   --ring: 0 0 0 3px var(--accent), 0 0 0 6px var(--ink);
-  --font-display: 'Handjet', 'Courier New', monospace;
-  --font-pixel: 'Handjet', 'Courier New', monospace;
+  --font-display: 'Exo 2', 'Segoe UI', sans-serif;
+  --font-pixel: 'Exo 2', 'Segoe UI', sans-serif;
   --font-title: 'Russo One', 'Impact', sans-serif;
   --neon: #2f6bff;
   --neon-2: #e0218a;

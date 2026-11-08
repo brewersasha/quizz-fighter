@@ -1,8 +1,7 @@
 import { memo, type ReactNode } from 'react'
 
-/* Fighting-game stage backdrop: sunset sky, retro sun, mountains, two pagodas
-   and a perspective floor. Pure SVG drawn on a 640×360 pixel grid with crisp
-   edges, so it scales to any screen and still reads as pixel art. */
+/* Fighting-game stage backdrop: sunset sky, synthwave sun, mountains, pagodas and a glossy
+   perspective floor. Smooth SVG (gradients, glow, soft clouds) — a 32-bit look that scales to any screen. */
 
 const W = 640
 const HORIZON = 232
@@ -76,72 +75,115 @@ function Pagoda({ cx, base, s, lit = '#ff9a3c' }: { cx: number; base: number; s:
   return <g fill="#12041f">{parts}</g>
 }
 
-function mountains(points: number[][]) {
-  return [[0, HORIZON], ...points, [W, HORIZON]].map((point) => point.join(',')).join(' ')
+/** Turns a jagged ridge into a smooth one: quadratic curves through the midpoints. */
+function smoothRidge(points: number[][]) {
+  const all = [[0, HORIZON], ...points, [W, HORIZON]]
+  let d = `M${all[0][0]} ${all[0][1]} L${all[1][0]} ${all[1][1]}`
+  for (let index = 1; index < all.length - 2; index += 1) {
+    const [x, y] = all[index]
+    const [nx, ny] = all[index + 1]
+    d += ` Q${x} ${y} ${(x + nx) / 2} ${(y + ny) / 2}`
+  }
+  const last = all[all.length - 2]
+  return `${d} T${last[0]} ${last[1]} L${W} ${HORIZON} Z`
 }
 
 export const Arena = memo(function Arena() {
-  const floorRows = Array.from({ length: 9 }, (_, index) => HORIZON + (360 - HORIZON) * ((index + 1) / 9) ** 1.9)
+  const floorRows = Array.from({ length: 10 }, (_, index) => HORIZON + (360 - HORIZON) * ((index + 1) / 10) ** 1.9)
   const floorCols = Array.from({ length: 23 }, (_, index) => index - 11)
 
   return (
-    <svg className="arena" viewBox={`0 0 ${W} 360`} preserveAspectRatio="xMidYMax slice" shapeRendering="crispEdges" aria-hidden="true">
+    <svg className="arena" viewBox={`0 0 ${W} 360`} preserveAspectRatio="xMidYMax slice" aria-hidden="true">
       <defs>
+        <linearGradient id="arena-sky" x1="0" y1="0" x2="0" y2={HORIZON} gradientUnits="userSpaceOnUse">
+          {SKY.map(([y, color]) => (
+            <stop key={y} offset={y / HORIZON} stopColor={color} />
+          ))}
+        </linearGradient>
         <linearGradient id="arena-sun" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#fff27a" />
-          <stop offset="0.55" stopColor="#ffb03b" />
-          <stop offset="1" stopColor="#ff4f6d" />
+          <stop offset="0" stopColor="#fff6a8" />
+          <stop offset="0.45" stopColor="#ffbe45" />
+          <stop offset="0.8" stopColor="#ff5e7a" />
+          <stop offset="1" stopColor="#d6337f" />
+        </linearGradient>
+        <radialGradient id="arena-glow">
+          <stop offset="0" stopColor="#ffb35c" stopOpacity="0.75" />
+          <stop offset="0.45" stopColor="#ff4f8b" stopOpacity="0.28" />
+          <stop offset="1" stopColor="#ff4f8b" stopOpacity="0" />
+        </radialGradient>
+        <linearGradient id="arena-ridge-far" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#6b2a7d" />
+          <stop offset="1" stopColor="#3b1257" />
+        </linearGradient>
+        <linearGradient id="arena-ridge-near" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#3a1158" />
+          <stop offset="1" stopColor="#1a0632" />
         </linearGradient>
         <linearGradient id="arena-floor" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#4a1660" />
-          <stop offset="1" stopColor="#14062a" />
+          <stop offset="0" stopColor="#5a1a6e" />
+          <stop offset="0.35" stopColor="#2a0b4a" />
+          <stop offset="1" stopColor="#0c0320" />
         </linearGradient>
-        <clipPath id="arena-sun-clip">
-          <circle cx="320" cy="214" r="64" />
-        </clipPath>
+        <linearGradient id="arena-reflection" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0" stopColor="#ffb35c" stopOpacity="0.55" />
+          <stop offset="1" stopColor="#ff4f8b" stopOpacity="0" />
+        </linearGradient>
+        {/* Classic synthwave sun: horizontal cuts that widen towards the bottom. */}
+        <mask id="arena-sun-cuts">
+          <rect x="230" y="120" width="180" height="140" fill="#fff" />
+          {Array.from({ length: 8 }, (_, index) => (
+            <rect key={index} x="230" y={196 + index * 7} width="180" height={1 + index * 0.7} fill="#000" />
+          ))}
+        </mask>
+        <filter id="arena-soft" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="6" />
+        </filter>
+        <filter id="arena-neon" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="1.4" result="blur" />
+          <feMerge>
+            <feMergeNode in="blur" />
+            <feMergeNode in="SourceGraphic" />
+          </feMerge>
+        </filter>
       </defs>
 
-      {SKY.map(([y], index) => (
-        <rect key={y} x="0" y={y} width={W} height={(SKY[index + 1]?.[0] ?? HORIZON) - y} fill={SKY[index][1]} />
-      ))}
+      <rect x="0" y="0" width={W} height={HORIZON} fill="url(#arena-sky)" />
 
       {STARS.map((star) => (
-        <rect
+        <circle
           key={`${star.x}-${star.y}`}
-          x={star.x}
-          y={star.y}
-          width={star.big ? 2 : 1}
-          height={star.big ? 2 : 1}
+          cx={star.x}
+          cy={star.y}
+          r={star.big ? 1.3 : 0.7}
           fill="#fff"
           className="arena-star"
           style={{ animationDelay: `${star.delay}s` }}
         />
       ))}
 
-      {/* Retro striped sun sinking behind the mountains. */}
-      <g clipPath="url(#arena-sun-clip)">
-        {Array.from({ length: 16 }, (_, index) => {
-          const y = 150 + index * 6
-          const gap = index < 7 ? 0 : Math.min(4, (index - 6) * 0.8)
-          return <rect key={y} x="256" y={y + gap} width="128" height={6 - gap} fill="url(#arena-sun)" />
-        })}
+      <circle cx="320" cy="200" r="150" fill="url(#arena-glow)" />
+      <circle cx="320" cy="200" r="66" fill="url(#arena-sun)" mask="url(#arena-sun-cuts)" />
+
+      <g className="arena-clouds" filter="url(#arena-soft)" opacity="0.55">
+        <ellipse cx="90" cy="76" rx="70" ry="9" fill="#7a2f8f" />
+        <ellipse cx="450" cy="58" rx="60" ry="7" fill="#5a2482" />
+        <ellipse cx="545" cy="104" rx="70" ry="8" fill="#a3367f" />
+        <ellipse cx="200" cy="110" rx="50" ry="6" fill="#a3367f" />
       </g>
 
-      <g className="arena-clouds">
-        <path d="M60 70h40v4h12v6H40v-6h20z M420 52h30v4h10v5h-58v-5h18z" fill="#3a1566" />
-        <path d="M520 96h36v4h10v6h-64v-6h18z M190 104h26v4h8v5h-46v-5h12z" fill="#5a1c6e" />
-      </g>
-
-      <polygon
-        fill="#3b1257"
-        points={mountains([
+      <path
+        fill="url(#arena-ridge-far)"
+        stroke="#ff8fb0"
+        strokeOpacity="0.35"
+        strokeWidth="0.8"
+        d={smoothRidge([
           [30, 196], [70, 176], [96, 188], [140, 160], [180, 184], [214, 172], [250, 200], [290, 188],
           [350, 204], [392, 178], [430, 190], [470, 158], [512, 182], [552, 168], [600, 190], [640, 176],
         ])}
       />
-      <polygon
-        fill="#26093d"
-        points={mountains([
+      <path
+        fill="url(#arena-ridge-near)"
+        d={smoothRidge([
           [0, 214], [52, 198], [100, 212], [150, 194], [204, 216], [250, 206], [300, 222], [356, 214],
           [404, 224], [452, 204], [500, 214], [548, 196], [600, 212], [640, 202],
         ])}
@@ -152,14 +194,10 @@ export const Arena = memo(function Arena() {
       <Pagoda cx={58} base={HORIZON + 22} s={1.35} />
       <Pagoda cx={582} base={HORIZON + 22} s={1.35} />
 
-      {/* Floor: perspective tiles that fan out from the vanishing point. */}
+      {/* Floor: glossy perspective grid that reflects the sun. */}
       <rect x="0" y={HORIZON} width={W} height={360 - HORIZON} fill="url(#arena-floor)" />
-      <g fill="#ffb347" opacity="0.32">
-        {[0, 1, 2, 3, 4].map((index) => (
-          <rect key={index} x={286 - index * 6} y={HORIZON + 2 + index * 7} width={68 + index * 12} height={2 + index} />
-        ))}
-      </g>
-      <g stroke="#7a2f8f" strokeWidth="1.5" opacity="0.75">
+      <ellipse cx="320" cy={HORIZON + 30} rx="120" ry="34" fill="url(#arena-reflection)" filter="url(#arena-soft)" />
+      <g stroke="#ff5fd2" strokeWidth="1" opacity="0.55" filter="url(#arena-neon)">
         {floorRows.map((y) => (
           <line key={y} x1="0" y1={y} x2={W} y2={y} />
         ))}
@@ -167,7 +205,7 @@ export const Arena = memo(function Arena() {
           <line key={k} x1={320 + k * 14} y1={HORIZON} x2={320 + k * 96} y2="360" />
         ))}
       </g>
-      <rect x="0" y={HORIZON} width={W} height="2" fill="#ff8a5c" opacity="0.6" />
+      <rect x="0" y={HORIZON - 1} width={W} height="3" fill="#ffb35c" opacity="0.8" filter="url(#arena-neon)" />
     </svg>
   )
 })

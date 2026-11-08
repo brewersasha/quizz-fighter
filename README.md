@@ -1,32 +1,39 @@
-# React + TypeScript + Vite
+# Quizz Fighter
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+Конструктор і ведучий екран для барних вікторин у стилі аркадного файтингу.
+Сценарій → модулі (механіки) → питання; капітани команд відповідають з телефонів.
 
-Currently, two official plugins are available:
+## Запуск
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `oxlint-tsgolint` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+npm run dev          # http://localhost:5199 (див. vite.config.ts / package.json)
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Телефони капітанів підключаються в тій самій Wi-Fi через QR-код у грі
+(панель «Телефони»). У Windows дозвольте Node.js у брандмауері або позначте мережу як приватну.
+
+## Пароль
+
+Сайт закритий паролем, якщо в корені є файл `.env.local`:
+
+```
+QUIZ_PASSWORD=ваш-пароль
+```
+
+Файл не потрапляє в git. Без нього сайт відкритий (у консолі буде попередження).
+Вхід запам’ятовується на 30 днів. Телефонам пароль не потрібен — QR-посилання містить ключ доступу.
+Після зміни пароля всі мають увійти заново.
+
+## Дані
+
+Проєкт (сценарії, питання, команди) зберігається в браузері (localStorage).
+Кнопки «Експорт / Імпорт» у шапці зберігають і відновлюють його як JSON — робіть експорт перед переїздом на сервер.
+
+## Структура
+
+- `src/mechanics.ts` — реєстр механік, підрахунок балів
+- `src/game/` — ведучий екран (`LiveStage`), сцени механік у `stages/`
+- `src/editor/` — конструктор
+- `src/phone/` — екран капітана
+- `server/rooms.ts` — WebSocket-кімнати для телефонів, `server/auth.ts` — пароль

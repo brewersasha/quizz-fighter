@@ -10,7 +10,7 @@ import { IconButton } from '../components/ui'
 import { teamScores } from '../data'
 import { useHotkeys } from '../hooks'
 import { MECHANICS, WRITTEN_ANSWER_MECHANICS, illustrationVisible, questionDeltas, rotatesTeams } from '../mechanics'
-import { isMuted, onMuteChange, play, setMuted, startMusic, stopMusic } from '../sound'
+import { isMuted, onMuteChange, play, setMuted } from '../sound'
 import type { GameSession, Project, QuestionState } from '../types'
 import { STAGES, type StageControls, type StageProps } from './stages'
 import { hasWrittenAnswers } from './stages/controls'
@@ -43,14 +43,6 @@ function Timer({
       if (event.key.toLowerCase() === 't' || event.key.toLowerCase() === 'е') setPaused((value) => !value)
     }, []),
   )
-
-  // 16-bit countdown music while the clock runs; it speeds up for the last ten seconds.
-  const urgent = left <= 10
-  useEffect(() => {
-    if (!running) return
-    startMusic(urgent)
-    return () => stopMusic()
-  }, [running, urgent])
 
   const lastLeft = useRef(left)
   const expire = useRef(onExpire)
@@ -212,7 +204,6 @@ export function LiveStage({
     if (sound.buzzes > before.buzzes) play('buzz')
     else if (sound.answered > before.answered) play('answer')
   })
-  useEffect(() => () => stopMusic(), [])
 
   const roomSync = room?.sync
   useEffect(() => {

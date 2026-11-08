@@ -1,11 +1,13 @@
 import react from '@vitejs/plugin-react'
-import { defineConfig } from 'vite'
+import { defineConfig, loadEnv } from 'vite'
 import { roomsPlugin } from './server/rooms.ts'
 
-// https://vite.dev/config/
-export default defineConfig({
-  plugins: [react(), roomsPlugin()],
-  // Listen on the local network so captains' phones can open the join page.
-  server: { host: true },
-  preview: { host: true },
+// QUIZ_PASSWORD comes from .env.local (not committed). Without it the site is open.
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, process.cwd(), '')
+  return {
+    plugins: [react(), roomsPlugin({ password: env.QUIZ_PASSWORD })],
+    server: { host: true },
+    preview: { host: true },
+  }
 })

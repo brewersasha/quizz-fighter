@@ -28,6 +28,8 @@ export function useRoomConnection(): Room {
   const [seats, setSeats] = useState<Record<string, string>>({})
   const [online, setOnline] = useState(0)
   const [origin, setOrigin] = useState<string | null>(null)
+  // Password-protected site: the QR link carries a key so captains skip the login page.
+  const [key, setKey] = useState<string | null>(null)
   const socketRef = useRef<WebSocket | null>(null)
   const lastSync = useRef<string | null>(null)
   const listeners = useRef(new Set<SubmitListener>())
@@ -78,8 +80,12 @@ export function useRoomConnection(): Room {
     // The router may hand the laptop a new IP mid-evening: re-read the LAN address now and then, so the QR stays right.
     const refreshOrigin = () =>
       fetch(INFO_PATH)
-        .then((response) => response.json() as Promise<{ addresses: string[] }>)
-        .then((info) => !stopped && setOrigin(info.addresses[0] ?? location.origin))
+        .then((response) => response.json() as Promise<{ addresses: string[]; key?: string | null }>)
+        .then((info) => {
+          if (stopped) return
+          setOrigin(info.addresses[0] ?? location.origin)
+          setKey(info.key ?? null)
+        })
         .catch(() => !stopped && setOrigin(location.origin))
 
     connect()
@@ -120,7 +126,7 @@ export function useRoomConnection(): Room {
     code: savedCode,
     seats,
     online,
-    joinUrl: savedCode ? `${base}/?join=${savedCode}` : null,
+    joinUrl: savedCode ? `${base}/?join=${savedCode}${key ? `&key=${key}` : ''}` : null,
     sync,
     onSubmit,
   }

@@ -3,6 +3,7 @@ import { networkInterfaces } from 'node:os'
 import type { Duplex } from 'node:stream'
 import type { Plugin } from 'vite'
 import { WebSocket, WebSocketServer } from 'ws'
+import { createAuth, type Auth } from './auth.ts'
 import { INFO_PATH, WS_PATH, type ClientMessage, type HostSync, type ServerMessage } from '../src/live/protocol.ts'
 
 /**
@@ -137,7 +138,7 @@ function lanAddresses(port: number) {
     .map((net) => `http://${net!.address}:${port}`)
 }
 
-export function createRoomServer() {
+export function createRoomServer(auth: Auth = createAuth(undefined)) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 4 * 1024 * 1024 })
 
   wss.on('connection', (socket) => {
@@ -168,19 +169,29 @@ export function createRoomServer() {
   return {
     upgrade(request: IncomingMessage, socket: Duplex, head: Buffer) {
       if (!request.url?.startsWith(WS_PATH)) return
+      if (!auth.isAuthorized(request)) {
+        socket.write('HTTP/1.1 401 Unauthorized\r\n\r\n')
+        socket.destroy()
+        return
+      }
       wss.handleUpgrade(request, socket, head, (ws) => wss.emit('connection', ws, request))
     },
     info(request: IncomingMessage, response: ServerResponse) {
       response.setHeader('Content-Type', 'application/json')
-      response.end(JSON.stringify({ addresses: lanAddresses(request.socket.localPort ?? 80) }))
+      // `key` lets the host put an auto-login into the captains' QR link (only reachable when logged in).
+      response.end(JSON.stringify({ addresses: lanAddresses(request.socket.localPort ?? 80), key: auth.token }))
     },
   }
 }
 
 /** Mounts the room server on Vite's dev and preview servers. */
-export function roomsPlugin(): Plugin {
+export function roomsPlugin({ password }: { password?: string } = {}): Plugin {
+  const auth = createAuth(password)
   const mount = (server: { httpServer: import('node:http').Server | null | unknown; middlewares: import('vite').Connect.Server }) => {
-    const rooms = createRoomServer()
+    // The password gate runs before everything else, including Vite's own files.
+    server.middlewares.use(auth.middleware)
+    if (!auth.enabled) console.warn('[quizz-fighter] QUIZ_PASSWORD не задано — сайт відкритий без пароля')
+    const rooms = createRoomServer(auth)
     ;(server.httpServer as import('node:http').Server | null)?.on('upgrade', rooms.upgrade)
     server.middlewares.use(INFO_PATH, (request, response) => rooms.info(request, response))
   }

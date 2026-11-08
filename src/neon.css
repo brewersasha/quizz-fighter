@@ -1973,3 +1973,29 @@ button.score-chip:hover {
   background: var(--ink);
   color: var(--success);
 }
+
+/* ---------- Exo 2 is wider than the old pixel font: slightly smaller stage text ---------- */
+
+.stage .question-card-stage .question-prompt {
+  font-size: calc(min(clamp(1.7rem, 3.3vw, 2.9rem), 4.6vh) * var(--prompt-scale, 1));
+  line-height: 1.15;
+}
+
+.stage .option-tile {
+  font-size: calc(min(clamp(1.3rem, 2.1vw, 1.85rem), 3.2vh) * var(--option-scale, 1));
+}
+
+@media (min-aspect-ratio: 4/3) {
+  .stage .question-card-stage.has-media > .question-prompt {
+    font-size: calc(min(clamp(1.5rem, 2.5vw, 2.4rem), 4.2vh) * var(--prompt-scale, 1));
+  }
+
+  .stage .question-card-stage.has-media .option-tile {
+    font-size: calc(min(clamp(1.15rem, 1.6vw, 1.6rem), 3vh) * var(--option-scale, 1));
+  }
+}
+
+.clue-text,
+.written-text {
+  font-size: min(clamp(1.25rem, 2vw, 1.75rem), 3.2vh);
+}
