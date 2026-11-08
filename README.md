@@ -7,7 +7,7 @@
 
 ```bash
 npm install
-npm run dev          # http://localhost:5199 (див. vite.config.ts / package.json)
+npm run dev          # адресу (localhost і мережеву для телефонів) Vite покаже в консолі
 ```
 
 Телефони капітанів підключаються в тій самій Wi-Fi через QR-код у грі
