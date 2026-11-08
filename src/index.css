@@ -1,0 +1,164 @@
+:root {
+  /* Quizz Fighter — arcade palette. Light = "day arcade", dark = "night arcade". */
+  --bg: #fff4dc;
+  --surface: #ffffff;
+  --surface-2: #fff0cf;
+  --surface-3: #ffe2a3;
+  --border: #e9d3a6;
+  --border-strong: #1b1030;
+  --ink: #1b1030;
+  --text: #1b1030;
+  --text-2: #3b2a5c;
+  --muted: #6d5a8f;
+  --accent: #ffcc00;
+  --accent-hover: #ffd83d;
+  --accent-soft: #fff1b8;
+  --accent-text: #c2410c;
+  --on-accent: #1b1030;
+  --p1: #ff3b4f;
+  --p2: #2f7bff;
+  --success: #12924f;
+  --success-soft: #d9f7e6;
+  --warning: #c26a00;
+  --warning-soft: #ffeccc;
+  --danger: #e11d48;
+  --danger-soft: #ffe0e6;
+  --grid: rgb(27 16 48 / 0.12);
+  --shadow-sm: 3px 3px 0 var(--ink);
+  --shadow-md: 5px 5px 0 var(--ink);
+  --shadow-lg: 8px 8px 0 var(--ink);
+  --radius-sm: 4px;
+  --radius: 6px;
+  --radius-lg: 8px;
+  --ring: 0 0 0 3px var(--accent), 0 0 0 6px var(--ink);
+  --font-display: 'Handjet', 'Courier New', monospace;
+  --font-pixel: 'Handjet', 'Courier New', monospace;
+  --font-title: 'Russo One', 'Impact', sans-serif;
+  --neon: #2f6bff;
+  --neon-2: #e0218a;
+  --glow: 0 0 0 2px var(--ink);
+  --font-body: 'Rubik', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  color-scheme: light;
+  font-family: var(--font-body);
+  font-size: 15px;
+  line-height: 1.5;
+  color: var(--text);
+  background: var(--bg);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Night arcade — neon navy. The live stage and phones always use it: it's a TV show screen. */
+:root[data-theme='dark'],
+.stage,
+.ph {
+  --bg: #070a22;
+  --surface: #0f1641;
+  --surface-2: #162057;
+  --surface-3: #212e78;
+  --border: #2a3a96;
+  --border-strong: #4f86ff;
+  --ink: #02030c;
+  --text: #f2f4ff;
+  --text-2: #cfd6ff;
+  --muted: #8f9ad6;
+  --accent: #ffd21f;
+  --accent-hover: #ffe066;
+  --accent-soft: #3a3210;
+  --accent-text: #ffd21f;
+  --on-accent: #140c00;
+  --neon: #3d7bff;
+  --neon-2: #ff3fa4;
+  --success: #2fe07a;
+  --success-soft: #0f3a26;
+  --warning: #ffb020;
+  --warning-soft: #3a2a0c;
+  --danger: #ff3b4f;
+  --danger-soft: #42142a;
+  --grid: rgb(80 120 255 / 0.16);
+  --glow: 0 0 0 2px var(--neon), 0 0 18px rgb(61 123 255 / 0.45);
+
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  background: var(--bg);
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+h1,
+h2 {
+  font-family: var(--font-display);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+h1 {
+  font-size: 1.9rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+button:disabled {
+  cursor: not-allowed;
+}
+
+img,
+video,
+iframe {
+  display: block;
+  max-width: 100%;
+}
+
+:focus-visible {
+  outline: none;
+  box-shadow: var(--ring);
+}
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

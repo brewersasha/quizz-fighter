@@ -1,0 +1,1975 @@
+:root {
+  /* Tiny5 and Russo One ship one weight: never fake bold, only the italic slant. */
+  font-synthesis: style;
+}
+
+/* ======================================================================
+   QUIZZ FIGHTER — neon layer (loaded after arcade.css).
+   Night arcade: navy panels with neon-blue rims, a pixel sunset arena on the
+   live stage, SF-style fighter HUD, solid A/B/C/D answer buttons and
+   "fire" gradient titles.
+   ====================================================================== */
+
+/* ---------- Fire titles: yellow → orange → red, inked outline ---------- */
+
+.brand-name,
+.home-hero h1,
+.round-banner span,
+.round-banner strong,
+.ko-banner,
+.board-head h2,
+.mechanic-picker .editor-toolbar h2,
+.hud-round strong,
+.ph-logo {
+  font-family: var(--font-title);
+  font-style: italic;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
+  color: transparent;
+  background: linear-gradient(180deg, #fffbd0 0%, #ffe14a 30%, #ff9d00 62%, #e8262f 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 1.5px #1a0505;
+  text-shadow: none;
+  filter: drop-shadow(3px 3px 0 var(--ink));
+}
+
+.brand-name {
+  font-size: 1.35rem;
+  line-height: 1;
+  padding-right: 4px;
+}
+
+.brand-name em {
+  font-style: italic;
+  color: transparent;
+  text-shadow: none;
+}
+
+.brand-mark {
+  background: linear-gradient(180deg, #ff9d00, #e8262f);
+}
+
+.home-hero h1 {
+  font-size: 2.4rem;
+  line-height: 1.1;
+  -webkit-text-stroke: 2px #1a0505;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+}
+
+/* ---------- Night arcade surfaces ---------- */
+
+:root[data-theme='dark'] body {
+  background-color: var(--bg);
+  background-image:
+    radial-gradient(1100px 520px at 50% -12%, rgb(224 33 138 / 0.22), transparent 70%),
+    radial-gradient(900px 600px at 100% 100%, rgb(47 107 255 / 0.18), transparent 70%),
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: auto, auto, 32px 32px, 32px 32px;
+  background-attachment: fixed;
+}
+
+:root[data-theme='dark'] .topbar {
+  border-bottom: 3px solid var(--ink);
+  background: rgb(7 10 34 / 0.92);
+  box-shadow: 0 2px 0 var(--neon), 0 6px 22px rgb(47 107 255 / 0.25);
+}
+
+:root[data-theme='dark'] :is(
+    .panel,
+    .question-card-preview,
+    .module-intro:not(.module-intro-stage),
+    .team-card,
+    .choice-card,
+    .reveal-card,
+    .scenario-card,
+    .scenario-item.is-active,
+    .board-dialog,
+    .hotkeys-popover,
+    .dropdown-menu,
+    .reveal-lab
+  ) {
+  border-color: var(--neon);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 18px rgb(61 123 255 / 0.28),
+    6px 6px 0 2px var(--ink);
+}
+
+:root[data-theme='dark'] .scenario-card:hover {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 22px rgb(255 210 31 / 0.35),
+    8px 8px 0 2px var(--ink);
+}
+
+:root[data-theme='dark'] .tab.is-active {
+  box-shadow: 0 0 14px rgb(255 210 31 / 0.45), 3px 3px 0 var(--ink);
+}
+
+.btn,
+.tab,
+.field-label,
+.lab-chip,
+.scenario-trigger,
+.stage-progress-text,
+.picked-tag,
+.score-key,
+.score-delta,
+.score-name,
+.score-value,
+.module-intro-kicker,
+.turn-banner,
+.value-badge,
+.round-chip,
+.step-num {
+  font-family: var(--font-display);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+
+.btn-primary {
+  background: linear-gradient(180deg, #ffe766 0%, var(--accent) 55%, #f0a800 100%);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: linear-gradient(180deg, #fff3a6 0%, #ffe14a 55%, #ffb400 100%);
+}
+
+/* ---------- Mode cards: one bold colour per mechanic ---------- */
+
+.mechanic-grid {
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  gap: 14px;
+}
+
+.mechanic-card {
+  --mc: #2160ff;
+  position: relative;
+  align-items: center;
+  gap: 6px;
+  min-height: 170px;
+  padding: 18px 14px 14px;
+  border: 3px solid color-mix(in srgb, var(--mc), white 35%);
+  border-radius: 8px;
+  background:
+    linear-gradient(160deg, color-mix(in srgb, var(--mc) 70%, #0b1030), color-mix(in srgb, var(--mc) 28%, #070a22));
+  color: #fff;
+  text-align: center;
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 16px color-mix(in srgb, var(--mc) 40%, transparent),
+    5px 5px 0 2px var(--ink);
+}
+
+.mechanic-card:nth-child(8n + 1) { --mc: #e8262f; }
+.mechanic-card:nth-child(8n + 2) { --mc: #ff7a00; }
+.mechanic-card:nth-child(8n + 3) { --mc: #2160ff; }
+.mechanic-card:nth-child(8n + 4) { --mc: #8a2be2; }
+.mechanic-card:nth-child(8n + 5) { --mc: #1fa83c; }
+.mechanic-card:nth-child(8n + 6) { --mc: #d9a400; }
+.mechanic-card:nth-child(8n + 7) { --mc: #0fb5ae; }
+.mechanic-card:nth-child(8n + 8) { --mc: #e0218a; }
+
+.mechanic-card:hover:not(:disabled) {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 26px color-mix(in srgb, var(--mc) 70%, transparent),
+    7px 7px 0 2px var(--ink);
+  transform: translate(-2px, -2px);
+}
+
+.mechanic-card .mechanic-emoji {
+  margin: 0 0 4px;
+  font-size: 2.6rem;
+  filter: drop-shadow(3px 3px 0 var(--ink));
+}
+
+.mechanic-card strong {
+  flex-wrap: wrap;
+  justify-content: center;
+  font-size: 1.05rem;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.mechanic-card .muted {
+  color: rgb(255 255 255 / 0.82);
+}
+
+.mechanic-card .tag {
+  border-color: var(--ink);
+  background: rgb(0 0 0 / 0.35);
+  color: #fff;
+}
+
+/* ======================================================================
+   Live stage — the arena
+   ====================================================================== */
+
+.stage {
+  grid-template-rows: auto auto 1fr auto;
+  background: #0b0526;
+  color: var(--text);
+}
+
+.stage::before {
+  display: none;
+}
+
+/* Darken the backdrop so panels and text always win. */
+.stage::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 48%, rgb(5 4 24 / 0.25), rgb(5 4 24 / 0.7)),
+    linear-gradient(rgb(5 4 24 / 0.55), transparent 22%, transparent 78%, rgb(5 4 24 / 0.6));
+  pointer-events: none;
+}
+
+.stage > * {
+  z-index: 1;
+}
+
+.stage > .arena {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.stage > .board-backdrop {
+  position: fixed;
+  z-index: 40;
+}
+
+.stage > .hotkeys-popover {
+  position: fixed;
+  z-index: 40;
+}
+
+.arena-star {
+  animation: twinkle 2.6s steps(2) infinite;
+}
+
+.arena-lantern {
+  animation: lantern 1.8s steps(3) infinite alternate;
+}
+
+.arena-window:nth-of-type(3n) {
+  animation: lantern 3.2s steps(2) infinite alternate;
+}
+
+.arena-clouds {
+  animation: drift 40s linear infinite alternate;
+}
+
+@keyframes twinkle {
+  50% {
+    opacity: 0.25;
+  }
+}
+
+@keyframes lantern {
+  to {
+    opacity: 0.55;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(36px);
+  }
+}
+
+.stage-bar {
+  border-bottom: 2px solid rgb(61 123 255 / 0.55);
+  background: rgb(5 6 24 / 0.72);
+}
+
+.stage-footer {
+  justify-content: flex-end;
+  border-top: 2px solid rgb(61 123 255 / 0.55);
+  background: rgb(5 6 24 / 0.78);
+}
+
+.stage-nav {
+  margin-left: auto;
+}
+
+/* ---------- Fighter HUD ---------- */
+
+.fight-hud {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  gap: 18px;
+  padding: 14px 28px 4px;
+}
+
+.hud-side {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.fight-hud .score-chip {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 5px;
+  min-width: 0;
+  padding: 6px 10px 8px;
+  border: 2px solid transparent;
+  border-radius: 6px;
+  background: transparent;
+  box-shadow: none;
+  color: #fff;
+  text-align: left;
+  animation: none;
+}
+
+button.score-chip:hover {
+  border-color: rgb(255 255 255 / 0.25);
+  background: rgb(255 255 255 / 0.06);
+}
+
+.fight-hud .score-chip.is-awarded {
+  border-color: var(--team);
+  background: color-mix(in srgb, var(--team) 22%, transparent);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--team) 45%, transparent);
+}
+
+.fight-hud .score-chip.is-turn {
+  border-color: var(--accent);
+  animation: turn-blink 0.9s steps(2) infinite;
+}
+
+@keyframes turn-blink {
+  50% {
+    border-color: transparent;
+  }
+}
+
+.fighter-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.is-mirrored .fighter-row {
+  flex-direction: row-reverse;
+}
+
+.fight-hud .score-key {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 30px;
+  height: 30px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--team);
+  color: #fff;
+  font-size: 1rem;
+  text-shadow: 1px 1px 0 var(--ink);
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.fight-hud .score-name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 1.35rem;
+  line-height: 1;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.is-mirrored .score-name {
+  text-align: right;
+}
+
+.fight-hud .score-value {
+  flex: none;
+  font-size: 1.7rem;
+  line-height: 1;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+  text-shadow:
+    2px 2px 0 #c2410c,
+    4px 4px 0 var(--ink);
+}
+
+.fight-hud .score-flags {
+  position: static;
+  flex: none;
+}
+
+/* Health bar: yellow life over red damage, inked frame. */
+.hp-bar {
+  display: flex;
+  height: 18px;
+  border: 2px solid #f2f4ff;
+  border-radius: 2px;
+  background: linear-gradient(180deg, #b0122a, #6d0817);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    3px 3px 0 2px var(--ink);
+  overflow: hidden;
+}
+
+.is-mirrored .hp-bar {
+  justify-content: flex-end;
+}
+
+.hp-fill {
+  width: calc(var(--hp, 0) * 100%);
+  min-width: 4px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.55) 0 22%, transparent 22%),
+    linear-gradient(180deg, #fff36b, #ffcc00 55%, #e09a00);
+  box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.18);
+  transition: width 0.7s steps(12);
+}
+
+.is-awarded .hp-fill {
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.55) 0 22%, transparent 22%),
+    linear-gradient(180deg, #c7ffd9, #2fe07a 55%, #11a152);
+}
+
+.fight-hud .score-delta {
+  flex: none;
+  min-width: 0;
+  height: 22px;
+  padding: 0 8px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: rgb(5 6 24 / 0.8);
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+
+.fight-hud .score-chip.is-awarded .score-delta {
+  background: var(--team);
+  color: #fff;
+}
+
+.fight-hud .score-delta.delta-plus {
+  background: var(--success);
+  color: var(--ink);
+}
+
+.fight-hud .score-delta.delta-minus {
+  background: var(--danger);
+  color: #fff;
+}
+
+.fight-hud .score-chip.is-compact {
+  gap: 3px;
+  padding: 3px 8px 5px;
+}
+
+.score-chip.is-compact .score-key {
+  width: 24px;
+  height: 24px;
+  font-size: 0.85rem;
+}
+
+.score-chip.is-compact .score-name {
+  font-size: 1.1rem;
+}
+
+.score-chip.is-compact .score-value {
+  font-size: 1.35rem;
+}
+
+.score-chip.is-compact .hp-bar {
+  height: 12px;
+}
+
+/* ---------- Centre: TIME / ROUND box ---------- */
+
+.hud-center {
+  display: flex;
+  justify-content: center;
+  padding-top: 2px;
+}
+
+.fight-hud .timer,
+.hud-round {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 120px;
+  height: auto;
+  min-height: 92px;
+  padding: 6px 10px 8px;
+  border: 3px solid var(--neon);
+  border-radius: 6px;
+  background: linear-gradient(180deg, #0d1240, #050617);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 22px rgb(61 123 255 / 0.5),
+    5px 5px 0 3px var(--ink);
+}
+
+.fight-hud .timer::before,
+.hud-round span {
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  color: #fff;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.fight-hud .timer::before {
+  content: attr(data-label);
+}
+
+.fight-hud .timer-value {
+  font-family: var(--font-display);
+  font-size: 3.2rem;
+  font-weight: 700;
+  line-height: 1;
+  color: var(--accent);
+  text-shadow:
+    3px 3px 0 #e8262f,
+    5px 5px 0 var(--ink);
+}
+
+.fight-hud .timer.is-low .timer-value {
+  color: #ff9d00;
+}
+
+.fight-hud .timer.is-over {
+  border-color: var(--danger);
+}
+
+.fight-hud .timer-paused {
+  position: absolute;
+  bottom: -26px;
+  padding: 1px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.hud-round strong {
+  font-size: 2.8rem;
+  line-height: 1.05;
+  padding: 0 6px;
+}
+
+/* ---------- Question panel ---------- */
+
+.stage-main {
+  padding: 10px 28px 18px;
+}
+
+.stage-question {
+  width: min(1120px, 100%);
+}
+
+.stage .question-prompt,
+.stage .stage-prompt .question-prompt {
+  font-family: var(--font-pixel);
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.stage .question-card-stage .question-prompt {
+  align-self: center;
+  width: min(900px, 100%);
+  padding: 22px 30px;
+  border: 3px solid var(--neon);
+  border-radius: 8px;
+  background: linear-gradient(180deg, rgb(16 24 78 / 0.94), rgb(7 10 40 / 0.94));
+  color: #fff;
+  font-size: calc(min(clamp(2.1rem, 4.2vw, 3.6rem), 5.4vh) * var(--prompt-scale, 1));
+  line-height: 1.05;
+  text-shadow: 3px 3px 0 var(--ink);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 28px rgb(61 123 255 / 0.55),
+    inset 0 0 0 2px rgb(255 255 255 / 0.06),
+    7px 7px 0 3px var(--ink);
+}
+
+.stage .turn-banner {
+  font-size: 1.1rem;
+  padding: 6px 18px;
+}
+
+/* ---------- Answer buttons: solid colours, white pixel text ---------- */
+
+.stage .option-grid {
+  gap: 16px 24px;
+}
+
+.stage .option-tile {
+  --c: var(--option);
+  min-height: 82px;
+  border: 3px solid color-mix(in srgb, var(--c), white 50%);
+  border-radius: 8px;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.22) 0 10%, transparent 10% 82%, rgb(0 0 0 / 0.2) 82%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c), white 12%), color-mix(in srgb, var(--c), black 22%));
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: calc(min(clamp(1.6rem, 2.7vw, 2.3rem), 3.9vh) * var(--option-scale, 1));
+  font-weight: 600;
+  text-shadow: 2px 2px 0 rgb(0 0 0 / 0.55);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 18px color-mix(in srgb, var(--c) 45%, transparent),
+    6px 6px 0 3px var(--ink);
+  transition: transform 0.08s, filter 0.2s, box-shadow 0.15s;
+}
+
+.stage .option-tile .option-letter {
+  width: 50px;
+  height: 50px;
+  border: 3px solid color-mix(in srgb, var(--c), white 50%);
+  border-radius: 6px;
+  background: #050617;
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.7rem;
+  font-weight: 700;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.stage .option-tile:has(> .option-pick:hover) {
+  border-color: #fff;
+  filter: brightness(1.12);
+  transform: translateY(-2px);
+}
+
+.stage .option-tile.is-picked {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 7px var(--accent),
+    0 0 34px rgb(255 210 31 / 0.75),
+    6px 6px 0 7px var(--ink);
+  transform: scale(1.02);
+}
+
+.stage .picked-tag {
+  padding: 2px 10px;
+  border: 2px solid var(--ink);
+  background: var(--accent);
+  color: var(--on-accent);
+  font-size: 0.95rem;
+  text-shadow: none;
+}
+
+.stage .option-tile.is-dimmed {
+  opacity: 1;
+  filter: saturate(0.2) brightness(0.45);
+}
+
+.stage .option-tile.is-correct {
+  border-color: #fff;
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.22) 0 10%, transparent 10% 82%, rgb(0 0 0 / 0.2) 82%),
+    linear-gradient(180deg, color-mix(in srgb, var(--c), white 12%), color-mix(in srgb, var(--c), black 22%));
+  color: #fff;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 8px var(--success),
+    0 0 40px rgb(47 224 122 / 0.8),
+    6px 6px 0 8px var(--ink);
+  transform: scale(1.04);
+  animation: win-pulse 0.9s steps(2) 3;
+}
+
+.stage .option-tile.is-wrong {
+  border-color: #fff;
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--c), black 25%), color-mix(in srgb, var(--c), black 50%));
+  color: rgb(255 255 255 / 0.8);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 7px var(--danger),
+    6px 6px 0 7px var(--ink);
+  animation: hit-shake 0.4s steps(4);
+}
+
+.stage .option-tile.is-correct > .icon,
+.stage .option-tile.is-wrong > .icon,
+.stage .option-tile .option-pick > .icon {
+  flex: none;
+  width: 34px;
+  height: 34px;
+  margin-left: auto;
+  padding: 5px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  color: #fff;
+}
+
+.stage .option-tile.is-correct > .icon {
+  background: var(--success);
+}
+
+.stage .option-tile.is-wrong > .icon {
+  background: var(--danger);
+}
+
+@keyframes win-pulse {
+  50% {
+    box-shadow:
+      0 0 0 3px var(--ink),
+      0 0 0 8px #fff,
+      0 0 60px rgb(47 224 122 / 1),
+      6px 6px 0 8px var(--ink);
+  }
+}
+
+@keyframes hit-shake {
+  25% {
+    transform: translateX(-8px);
+  }
+  75% {
+    transform: translateX(8px);
+  }
+}
+
+/* Other mechanics' surfaces get the same neon rim on the stage. */
+.stage :is(.headline-word, .buzz-row, .closest-list li, .host-panel, .draw-frame, .media-frame) {
+  border-color: var(--neon);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 16px rgb(61 123 255 / 0.35);
+}
+
+/* ---------- Round intro ---------- */
+
+.stage .module-intro-stage {
+  padding: 26px 34px 30px;
+  border: 3px solid var(--neon);
+  border-radius: 10px;
+  background: linear-gradient(180deg, rgb(16 24 78 / 0.9), rgb(7 10 40 / 0.92));
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 30px rgb(61 123 255 / 0.5),
+    8px 8px 0 3px var(--ink);
+}
+
+.round-banner span {
+  font-size: clamp(2.6rem, 6vw, 4.6rem);
+  line-height: 1;
+  -webkit-text-stroke: 2px #1a0505;
+  filter: drop-shadow(5px 5px 0 var(--ink));
+}
+
+.round-banner strong {
+  font-size: clamp(2rem, 4.6vw, 3.4rem);
+  line-height: 1;
+  background: linear-gradient(180deg, #fff 0%, #ffb3bd 30%, #ff3b4f 60%, #a3001a 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-stroke: 2px #1a0505;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+}
+
+.module-intro-stage h2 {
+  font-size: clamp(1.8rem, 3.6vw, 2.8rem);
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+.module-intro-stage p {
+  font-size: 1.15rem;
+}
+
+/* ---------- Scoreboard & results ---------- */
+
+.board-head h2 {
+  font-size: 2rem;
+  -webkit-text-stroke: 1.5px #1a0505;
+}
+
+.ko-banner {
+  font-size: clamp(4rem, 12vw, 8rem);
+  -webkit-text-stroke: 3px #1a0505;
+  filter: drop-shadow(8px 8px 0 var(--ink));
+}
+
+.ranking-name,
+.ranking-score {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.ranking-name {
+  font-size: 1.15rem;
+}
+
+.ranking-score {
+  font-size: 1.5rem;
+  color: var(--accent-text);
+}
+
+.board-dialog .ranking-name {
+  font-size: 1.35rem;
+}
+
+.board-dialog .ranking-score {
+  font-size: 1.8rem;
+}
+
+/* ---------- Editor: question prompt font sizes ---------- */
+
+.question-number {
+  font-size: 0.85rem;
+}
+
+@media (max-width: 900px) {
+  .fight-hud {
+    gap: 10px;
+    padding: 10px 12px 4px;
+  }
+
+  .fight-hud .score-name {
+    font-size: 1rem;
+  }
+
+  .fight-hud .score-value {
+    font-size: 1.2rem;
+  }
+
+  .fight-hud .timer,
+  .hud-round {
+    width: 88px;
+    min-height: 72px;
+  }
+
+  .fight-hud .timer-value {
+    font-size: 2.3rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arena-star,
+  .arena-lantern,
+  .arena-window,
+  .arena-clouds {
+    animation: none;
+  }
+}
+
+.stage .module-intro-stage {
+  gap: 10px;
+  margin: auto 0;
+}
+
+.stage .module-intro-stage .module-intro-emoji {
+  width: 84px;
+  height: 84px;
+  font-size: 2.6rem;
+}
+
+.stage .module-intro-tags .tag {
+  height: 28px;
+  padding: 0 10px;
+  font-size: 0.9rem;
+}
+
+.stage .stage-prompt .question-prompt {
+  text-shadow: 3px 3px 0 var(--ink);
+}
+
+/* ======================================================================
+   Captain's phone
+   ====================================================================== */
+
+.ph {
+  font-synthesis: style;
+  background:
+    radial-gradient(520px 320px at 50% 0%, color-mix(in srgb, var(--team) 34%, transparent), transparent),
+    radial-gradient(600px 400px at 50% 110%, rgb(224 33 138 / 0.25), transparent),
+    linear-gradient(rgb(80 120 255 / 0.12) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgb(80 120 255 / 0.12) 1px, transparent 1px) 0 0 / 28px 28px,
+    #070a22;
+}
+
+.ph .ph-logo {
+  font-size: 2.4rem;
+  line-height: 1;
+  text-align: center;
+  -webkit-text-stroke: 1.5px #1a0505;
+  text-shadow: none;
+  filter: drop-shadow(4px 4px 0 var(--ink));
+}
+
+.ph .ph-logo-sm {
+  font-size: 1.3rem;
+}
+
+.ph .ph-bar {
+  border-bottom: 3px solid var(--ink);
+  box-shadow: 0 2px 0 var(--neon);
+}
+
+.ph .ph-team-name,
+.ph .ph-title,
+.ph .ph-center h2,
+.ph .ph-kicker,
+.ph .ph-btn,
+.ph .ph-letter,
+.ph .ph-delta,
+.ph .ph-code {
+  font-family: var(--font-display);
+  font-weight: 400;
+}
+
+.ph .ph-team-name {
+  font-size: 1.15rem;
+}
+
+.ph .ph-prompt,
+.ph .ph-answer {
+  font-family: var(--font-pixel) !important;
+  font-size: 1.7rem !important;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.ph .ph-prompt {
+  padding: 14px 16px;
+  border: 3px solid var(--neon);
+  border-radius: 8px;
+  background: linear-gradient(180deg, #111a55, #080c2e);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 18px rgb(61 123 255 / 0.4);
+}
+
+.ph .ph-option {
+  min-height: 64px;
+  border: 3px solid color-mix(in srgb, var(--option), white 50%);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.2) 0 12%, transparent 12% 80%, rgb(0 0 0 / 0.2) 80%),
+    linear-gradient(180deg, color-mix(in srgb, var(--option), white 10%), color-mix(in srgb, var(--option), black 22%));
+  color: #fff;
+  font-family: var(--font-pixel);
+  font-size: 1.6rem;
+  font-weight: 600;
+  text-shadow: 2px 2px 0 rgb(0 0 0 / 0.5);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    4px 4px 0 2px var(--ink);
+}
+
+.ph .ph-option.is-chosen {
+  border-color: var(--accent);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.2) 0 12%, transparent 12% 80%, rgb(0 0 0 / 0.2) 80%),
+    linear-gradient(180deg, color-mix(in srgb, var(--option), white 10%), color-mix(in srgb, var(--option), black 22%));
+  color: #fff;
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 0 6px var(--accent),
+    0 0 24px rgb(255 210 31 / 0.7);
+}
+
+.ph .ph-letter {
+  width: 40px;
+  height: 40px;
+  border: 2px solid color-mix(in srgb, var(--option), white 50%);
+  background: #050617;
+  font-size: 1.3rem;
+}
+
+.ph .ph-btn {
+  background: linear-gradient(180deg, #ffe766 0%, var(--accent) 55%, #f0a800 100%);
+  font-size: 1.15rem;
+}
+
+.ph .ph-btn-ghost {
+  background: var(--surface);
+}
+
+.ph-buzz-banner {
+  align-self: center;
+  padding: 10px 26px;
+  border: 3px solid #ffb3bd;
+  border-radius: 8px;
+  background: linear-gradient(180deg, #ff5a6b, #e8262f 55%, #a3001a);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.9rem;
+  text-transform: uppercase;
+  text-shadow: 3px 3px 0 var(--ink);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 26px rgb(255 59 79 / 0.6),
+    5px 5px 0 3px var(--ink);
+  transform: rotate(-3deg);
+  animation: banner-bob 0.8s steps(2) infinite;
+}
+
+@keyframes banner-bob {
+  50% {
+    transform: rotate(-3deg) translateY(-4px);
+  }
+}
+
+.ph .ph-buzz {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  box-shadow:
+    0 12px 0 #7f1d1d,
+    0 12px 0 6px var(--ink),
+    0 0 50px rgb(255 59 79 / 0.55);
+}
+
+/* ---------- Handjet: crisp hi-res pixel type, a touch larger and wider-set ---------- */
+
+:root {
+  font-synthesis: style;
+}
+
+.btn,
+.tab,
+.lab-chip,
+.scenario-trigger,
+.field-label,
+.stage-progress-text,
+.module-intro-kicker,
+.turn-banner,
+.round-chip,
+.value-badge,
+.picked-tag,
+.score-key,
+.score-name,
+.score-delta,
+.ranking-name,
+.question-number,
+.step-num,
+.ph-team-name,
+.ph-btn,
+.ph-kicker {
+  font-weight: 700;
+  letter-spacing: 0.05em;
+}
+
+.btn {
+  font-size: 1.15rem;
+}
+
+.btn-sm {
+  font-size: 1rem;
+}
+
+.btn-lg {
+  font-size: 1.4rem;
+}
+
+.tab {
+  font-size: 1.1rem;
+}
+
+.field-label {
+  font-size: 1rem;
+}
+
+.stage-progress-text {
+  font-size: 1.1rem;
+}
+
+.fight-hud .score-name {
+  font-size: 1.6rem;
+}
+
+.score-chip.is-compact .score-name {
+  font-size: 1.35rem;
+}
+
+.fight-hud .score-value {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.score-chip.is-compact .score-value {
+  font-size: 1.6rem;
+}
+
+.fight-hud .score-delta {
+  font-size: 1rem;
+}
+
+.fight-hud .timer-value {
+  font-size: 3.6rem;
+  font-weight: 800;
+}
+
+.fight-hud .timer::before,
+.hud-round span {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.stage .option-tile .option-letter {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.stage .turn-banner {
+  font-size: 1.3rem;
+}
+
+.stage .picked-tag {
+  font-size: 1.1rem;
+}
+
+.ranking-name {
+  font-size: 1.4rem;
+}
+
+.ranking-score,
+.board-dialog .ranking-score {
+  font-size: 2rem;
+  font-weight: 800;
+}
+
+.board-dialog .ranking-name {
+  font-size: 1.6rem;
+}
+
+.module-intro-kicker {
+  font-size: 1.05rem;
+}
+
+.ph .ph-team-name {
+  font-size: 1.4rem;
+}
+
+.ph .ph-btn {
+  font-size: 1.35rem;
+  font-weight: 700;
+}
+
+.ph .ph-letter {
+  font-size: 1.5rem;
+  font-weight: 800;
+}
+
+.ph-buzz-banner,
+.ph .ph-buzz {
+  font-weight: 800;
+  letter-spacing: 0.04em;
+}
+
+/* Handjet's dotted zero reads as "8" from across the room: big numbers use Russo One. */
+.fight-hud .score-value,
+.fight-hud .score-delta,
+.value-badge strong,
+.ph-input,
+.fight-hud .timer-value,
+.ranking-score,
+.board-dialog .ranking-score,
+.ph .ph-delta,
+.connect-code {
+  font-family: var(--font-title);
+  font-weight: 400;
+  letter-spacing: 0.02em;
+}
+
+.fight-hud .score-value {
+  font-size: 1.6rem;
+}
+
+.score-chip.is-compact .score-value {
+  font-size: 1.3rem;
+}
+
+.fight-hud .timer-value {
+  font-size: 3rem;
+}
+
+/* ---------- Written answers: what each team typed ---------- */
+
+.written-answers {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(1000px, 100%);
+  margin: 0 auto;
+}
+
+.written-title {
+  align-self: center;
+  padding: 4px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--neon);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  text-shadow: 2px 2px 0 var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.written-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 14px;
+}
+
+.written-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 16px 14px;
+  border: 3px solid color-mix(in srgb, var(--team), white 35%);
+  border-radius: 8px;
+  background: linear-gradient(180deg, color-mix(in srgb, var(--team) 30%, #0d1240), #070a28);
+  color: #fff;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 18px color-mix(in srgb, var(--team) 40%, transparent),
+    5px 5px 0 3px var(--ink);
+  animation: card-in 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.written-card header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.written-team {
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-overflow: ellipsis;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: color-mix(in srgb, var(--team), white 45%);
+}
+
+.written-step {
+  flex: none;
+  padding: 0 6px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.4);
+  font-family: var(--font-display);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.written-text {
+  font-family: var(--font-pixel);
+  font-size: clamp(1.6rem, 2.6vw, 2.2rem);
+  font-weight: 600;
+  line-height: 1.1;
+  overflow-wrap: anywhere;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.written-verdict {
+  position: absolute;
+  top: -12px;
+  right: -10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  font-family: var(--font-title);
+  font-size: 1rem;
+  box-shadow: 2px 2px 0 var(--ink);
+  animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.written-card.is-right {
+  border-color: #fff;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 0 7px var(--success),
+    0 0 30px rgb(47 224 122 / 0.7),
+    5px 5px 0 7px var(--ink);
+}
+
+.written-card.is-right .written-verdict {
+  background: var(--success);
+  color: var(--ink);
+}
+
+.written-card.is-wrong {
+  filter: saturate(0.4) brightness(0.65);
+}
+
+.written-card.is-wrong .written-verdict {
+  background: var(--danger);
+  color: #fff;
+}
+
+.written-silent {
+  color: var(--muted);
+  font-size: 0.95rem;
+  text-align: center;
+}
+
+@keyframes card-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.9);
+  }
+}
+
+/* When team answers are up: the picture/track on the left, the answer cards in a column on the right. */
+@media (min-width: 900px) {
+  .stage-question:has(.written-answers) {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(300px, 400px);
+    align-content: center;
+    gap: 14px 28px;
+  }
+
+  .stage-question:has(.written-answers) > * {
+    grid-column: 1;
+  }
+
+  .stage-question:has(.written-answers) > .written-answers {
+    grid-column: 2;
+    grid-row: 1 / span 3;
+    align-self: center;
+  }
+
+  .stage-question:has(.written-answers) .written-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.stage-question:has(.written-answers) .stage-picture {
+  --max-h: 44vh;
+}
+
+.stage-question:has(.written-answers) .draw-frame {
+  width: min(44vh, 100%);
+}
+
+.stage .video-screen {
+  border-color: var(--neon);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 26px rgb(61 123 255 / 0.5),
+    6px 6px 0 3px var(--ink);
+}
+
+.stage-question:has(.written-answers) .video-screen {
+  width: min(100%, calc(40vh * 16 / 9));
+}
+
+/* Which teams chose an option on their phones — shown on every option after the reveal. */
+.option-tile .voters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-left: auto;
+}
+
+.voter-chip {
+  padding: 2px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--team);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 0.95rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-shadow: 1px 1px 0 var(--ink);
+  white-space: nowrap;
+  box-shadow: 2px 2px 0 var(--ink);
+  animation: pop 0.35s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+}
+
+.stage .voter-chip {
+  font-size: 1.15rem;
+}
+
+/* The x/check icon sits after the team chips, not pushed away from them. */
+.option-tile .voters ~ .icon,
+.stage .option-tile .voters ~ .icon {
+  margin-left: 4px;
+}
+
+/* Optional picture attached to a question in any mechanic. */
+.question-illustration {
+  position: relative;
+  align-self: center;
+  width: fit-content;
+  max-width: min(760px, 100%);
+}
+
+.question-illustration img {
+  max-height: 30vh;
+  object-fit: contain;
+}
+
+.question-card-preview .question-illustration img {
+  max-height: 180px;
+}
+
+.question-illustration .tag {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+}
+
+.stage .question-illustration {
+  border: 3px solid var(--neon);
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 22px rgb(61 123 255 / 0.45),
+    5px 5px 0 3px var(--ink);
+}
+
+/* ---------- Option layouts fitted to the text (see fitText in QuestionCard) ---------- */
+
+.option-grid.is-list {
+  grid-template-columns: 1fr;
+}
+
+.option-grid.is-three {
+  grid-template-columns: repeat(3, 1fr);
+}
+
+/* The text never collapses to a letter per line: chips and icons wrap to a new row instead,
+   and words break only when a single word is wider than the tile. */
+.option-tile,
+.option-tile > .option-pick {
+  flex-wrap: wrap;
+  overflow-wrap: normal;
+}
+
+.option-tile .option-text {
+  flex: 1 1 10ch;
+  min-width: min(10ch, 100%);
+  line-height: 1.12;
+  overflow-wrap: break-word;
+}
+
+.stage .option-grid.is-list {
+  gap: 12px;
+  width: min(1000px, 100%);
+  margin: 0 auto;
+}
+
+.stage .option-grid.is-list .option-tile {
+  min-height: 64px;
+}
+
+.stage .option-grid.is-list .option-tile .option-letter {
+  width: 44px;
+  height: 44px;
+  font-size: 1.6rem;
+}
+
+.question-card-preview .question-prompt {
+  font-size: calc(1.15rem * var(--prompt-scale, 1) + 0.1rem);
+}
+
+/* ======================================================================
+   Fit the question to the screen: no scrolling to reach the answers.
+   The question area is exactly as tall as the space between the HUD and the
+   footer; text and options take what they need and the picture (or video)
+   gets whatever is left, scaled down with its proportions kept.
+   ====================================================================== */
+
+.stage-question {
+  align-self: stretch;
+  min-height: 0;
+}
+
+.stage-question > .question-card-stage,
+.stage-question > .stage-stack:has(> .question-card-stage) {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+}
+
+.stage-stack:has(> .question-card-stage) > .question-card-stage {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+}
+
+.question-card-stage {
+  justify-content: center;
+}
+
+/* The frame is an invisible "leftover space" box; the picture inside is sized against it. */
+.stage .question-card-stage > .media-frame,
+.stage .stage-question > .question-illustration {
+  display: grid;
+  place-items: center;
+  flex: 1 1 0;
+  align-self: stretch;
+  width: auto;
+  max-width: none;
+  min-height: 80px;
+  overflow: visible;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
+  container-type: size;
+}
+
+.stage .question-card-stage > .media-frame img,
+.stage .stage-question > .question-illustration img {
+  width: auto;
+  height: auto;
+  max-width: 100cqw;
+  max-height: 100cqh;
+  border: 3px solid var(--neon);
+  border-radius: 8px;
+  object-fit: contain;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 22px rgb(61 123 255 / 0.45);
+}
+
+/* A video keeps 16:9 and takes the largest size that fits the leftover space. */
+.stage .question-card-stage > .media-frame.media-video {
+  aspect-ratio: auto;
+}
+
+.stage .question-card-stage > .media-frame.media-video :is(iframe, video) {
+  width: min(100cqw, calc(100cqh * 16 / 9));
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 3px solid var(--neon);
+  border-radius: 8px;
+  background: #000;
+}
+
+/* Mechanics with an illustration: their own block keeps its natural height. */
+.stage-question:has(> .question-illustration) > .stage-stack {
+  flex: none;
+  margin: 0;
+}
+
+/* Short screens: tiles and gaps shrink with the height, not only the width. */
+.stage .question-card-stage {
+  gap: min(24px, 2.4vh);
+}
+
+.stage .question-card-stage .question-prompt {
+  padding: min(22px, 2.2vh) 30px;
+}
+
+.stage .option-tile {
+  min-height: min(82px, 9vh);
+}
+
+.stage .option-grid {
+  gap: min(16px, 1.8vh) 24px;
+}
+
+/* Wide screens with a picture: picture on the left at full height, question and options on the right. */
+@media (min-aspect-ratio: 4/3) {
+  .stage .question-card-stage.has-media {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-rows: 1fr auto auto 1fr;
+    gap: min(18px, 2vh) 32px;
+  }
+
+  .stage .question-card-stage.has-media > .media-frame {
+    grid-column: 1;
+    grid-row: 1 / -1;
+    min-height: 0;
+  }
+
+  .stage .question-card-stage.has-media > .question-prompt {
+    grid-column: 2;
+    grid-row: 2;
+    width: 100%;
+    font-size: calc(min(clamp(1.8rem, 3vw, 2.8rem), 5vh) * var(--prompt-scale, 1));
+  }
+
+  .stage .question-card-stage.has-media > .option-grid {
+    grid-column: 2;
+    grid-row: 3;
+    width: 100%;
+    gap: min(14px, 1.6vh) 16px;
+  }
+
+  /* In the half-width column, three options or long ones read better one per row. */
+  .stage .question-card-stage.has-media > .option-grid:is(.is-list, .is-three) {
+    grid-template-columns: 1fr;
+  }
+
+  /* 2×2 with medium-length options: chips and the ✓/✗ drop to their own row under the text. */
+  .stage .question-card-stage.has-media > .option-grid.is-wide:not(.is-list, .is-three) .voters {
+    flex-basis: 100%;
+    justify-content: flex-start;
+    margin-left: 62px;
+  }
+
+  .stage .question-card-stage.has-media > .option-grid.is-wide:not(.is-list, .is-three) .option-tile {
+    padding-top: 8px;
+    padding-bottom: 8px;
+    row-gap: 4px;
+  }
+
+  .stage .question-card-stage.has-media .option-tile {
+    min-height: min(76px, 8.4vh);
+    font-size: calc(min(clamp(1.4rem, 2vw, 2rem), 3.6vh) * var(--option-scale, 1));
+  }
+}
+
+/* Guess the track: the answer video (e.g. the full ad) gets a proper screen after the reveal. */
+.stage .music-visual.has-video {
+  width: min(880px, calc(46vh * 16 / 9), 100%);
+  padding: 0;
+  overflow: hidden;
+  border: 3px solid var(--neon);
+  background: #000;
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 26px rgb(61 123 255 / 0.5);
+}
+
+.music-visual.has-video .music-video {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  border: 0;
+  border-radius: 0;
+  background: #000;
+}
+
+.stage-question:has(.written-answers) .music-visual.has-video {
+  width: min(100%, calc(40vh * 16 / 9));
+}
+
+/* ---------- Award panel: who gets the points after the reveal ---------- */
+
+.award-panel {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px 14px;
+  padding: 10px 14px;
+  border: 2px dashed rgb(255 255 255 / 0.25);
+  border-radius: 8px;
+  background: rgb(5 6 24 / 0.7);
+}
+
+.award-title {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.award-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.award-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 3px solid color-mix(in srgb, var(--team), white 30%);
+  border-radius: 6px;
+  background: color-mix(in srgb, var(--team) 18%, #0b1030);
+  color: #fff;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.award-btn:hover:not(:disabled) {
+  background: color-mix(in srgb, var(--team) 35%, #0b1030);
+}
+
+.award-btn.is-active {
+  border-color: #fff;
+  background: var(--team);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 18px color-mix(in srgb, var(--team) 70%, transparent);
+}
+
+.award-btn:disabled {
+  opacity: 0.45;
+}
+
+.award-team {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
+}
+
+.award-value {
+  padding: 0 6px;
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: rgb(0 0 0 / 0.35);
+  font-family: var(--font-title);
+  font-size: 0.95rem;
+}
+
+/* ---------- Bad descriptions ---------- */
+
+.clue-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: min(980px, 100%);
+  margin: 0 auto;
+  padding: 0;
+  list-style: none;
+}
+
+.clue-card {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 16px;
+  border: 3px solid rgb(255 255 255 / 0.18);
+  border-radius: 8px;
+  background: rgb(7 10 40 / 0.85);
+  color: var(--muted);
+}
+
+.clue-card.is-open {
+  border-color: var(--neon);
+  background: linear-gradient(180deg, rgb(16 24 78 / 0.95), rgb(7 10 40 / 0.95));
+  color: #fff;
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 18px rgb(61 123 255 / 0.35);
+  animation: card-in 0.4s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.clue-card.is-current {
+  border-color: var(--accent);
+  box-shadow:
+    0 0 0 2px var(--ink),
+    0 0 26px rgb(255 210 31 / 0.45);
+}
+
+.clue-number {
+  padding: 2px 8px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--neon);
+  color: #fff;
+  font-family: var(--font-display);
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.clue-card:not(.is-open) .clue-number {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.clue-text {
+  font-family: var(--font-pixel);
+  font-size: min(clamp(1.4rem, 2.3vw, 2rem), 3.6vh);
+  font-weight: 600;
+  line-height: 1.12;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.clue-card:not(.is-open) .clue-text {
+  letter-spacing: 0.3em;
+}
+
+.clue-value {
+  font-family: var(--font-title);
+  font-size: 1.1rem;
+  color: var(--accent);
+}
+
+.question-card-preview .clue-list {
+  gap: 6px;
+}
+
+.question-card-preview .clue-card {
+  padding: 8px 10px;
+}
+
+.question-card-preview .clue-text {
+  font-size: 1rem;
+}
+
+.clue-row {
+  align-items: flex-start;
+}
+
+.clue-index {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 28px;
+  height: 28px;
+  margin-top: 8px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-title);
+}
+
+.clue-input {
+  flex: 1;
+  min-height: 56px;
+  padding: 8px 12px;
+  resize: vertical;
+}
+
+/* ---------- Draw: which clock is running ---------- */
+
+.draw-phase {
+  align-self: center;
+  padding: 4px 16px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--success);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.draw-phase.is-guessing {
+  background: var(--accent);
+}
+
+/* The award panel lives in the footer, left of the navigation. */
+.stage-footer .award-panel {
+  flex: 1;
+  justify-content: flex-start;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.stage-footer .award-btn {
+  min-height: 40px;
+}
+
+/* The canvas is square: it gets the height left after the HUD, footer, theme and answer lines. */
+.stage .draw-frame {
+  width: min(100%, 52vh, max(180px, calc(100vh - 530px)));
+}
+
+/* 2×2 with medium options: the ✓/✗ sits as a badge on the tile corner instead of taking a row. */
+@media (min-aspect-ratio: 4/3) {
+  .stage .question-card-stage.has-media > .option-grid.is-wide:not(.is-list, .is-three) .option-tile {
+    position: relative;
+  }
+
+  .stage .question-card-stage.has-media > .option-grid.is-wide:not(.is-list, .is-three) .option-tile > .icon {
+    position: absolute;
+    top: -12px;
+    right: -10px;
+    margin: 0;
+    box-shadow: 0 0 0 2px var(--ink);
+  }
+}
+
+/* Big screens: a question with a picture may use more of the width. */
+.stage-question:has(> .question-card-stage.has-media),
+.stage-question:has(> .stage-stack > .question-card-stage.has-media) {
+  width: min(1560px, 100%);
+}
+
+/* ---------- Headline: scoring after the reveal ---------- */
+
+.stage .headline-word.is-guessed {
+  border-color: #fff;
+  background: var(--success);
+  color: var(--ink);
+  box-shadow:
+    0 0 0 3px var(--ink),
+    0 0 20px rgb(47 224 122 / 0.6);
+}
+
+.stage .headline-word.is-hint {
+  opacity: 0.75;
+}
+
+.headline-score {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  align-self: center;
+  width: min(900px, 100%);
+}
+
+.headline-sum {
+  font-family: var(--font-display);
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.headline-sum strong {
+  font-family: var(--font-title);
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.stage .headline-word.is-guessed .headline-badge {
+  background: var(--ink);
+  color: var(--success);
+}

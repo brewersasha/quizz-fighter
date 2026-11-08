@@ -1,0 +1,423 @@
+/* Captain's phone — an arcade controller. Always dark, big touch targets.
+   Everything is scoped under .ph: this file is bundled with the host app too. */
+
+.ph {
+  --team: #ffcc00;
+  --ink: #05030f;
+  --fg: #f4f0ff;
+  --muted: #a097d4;
+  --panel: #1b1540;
+  --yellow: #ffcc00;
+
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  color-scheme: dark;
+  color: var(--fg);
+  background:
+    radial-gradient(500px 300px at 50% 0%, color-mix(in srgb, var(--team) 30%, transparent), transparent),
+    linear-gradient(rgb(120 100 255 / 0.12) 1px, transparent 1px) 0 0 / 28px 28px,
+    linear-gradient(90deg, rgb(120 100 255 / 0.12) 1px, transparent 1px) 0 0 / 28px 28px,
+    #0e0a24;
+  font-family: var(--font-body);
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ph-bar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 16px;
+  border-bottom: 3px solid var(--ink);
+  background: var(--team);
+  color: #fff;
+}
+
+.ph-team-name {
+  flex: 1;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  text-shadow: 2px 2px 0 var(--ink);
+}
+
+.ph-dot {
+  width: 12px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 50%;
+  background: #ff4d6a;
+}
+
+.ph-dot.is-on {
+  background: #3ddc84;
+}
+
+.ph-link {
+  padding: 6px 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: rgb(0 0 0 / 0.25);
+  color: #fff;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.ph-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 20px 16px 28px;
+}
+
+.ph-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+}
+
+.ph > .ph-stack {
+  padding: 24px 16px;
+}
+
+.ph-center {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+.ph-center h2,
+.ph-title {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.44rem;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.ph-emoji {
+  font-size: 3.5rem;
+}
+
+.ph-muted {
+  color: var(--muted);
+}
+
+.ph-kicker {
+  color: var(--muted);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.96rem;
+  text-transform: uppercase;
+}
+
+.ph-answer {
+  font-family: var(--font-body) !important;
+  font-size: 1.6rem !important;
+  font-weight: 800;
+  text-transform: none !important;
+}
+
+.ph-delta {
+  padding: 10px 18px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.56rem;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.ph-delta.is-plus {
+  background: #3ddc84;
+  color: var(--ink);
+}
+
+.ph-delta.is-minus {
+  background: #ff4d6a;
+  color: #fff;
+}
+
+.ph-logo {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.56rem;
+  line-height: 1.3;
+  color: var(--yellow);
+  -webkit-text-stroke: 1px var(--ink);
+  text-shadow:
+    3px 3px 0 #ff3b4f,
+    6px 6px 0 var(--ink);
+}
+
+.ph-logo-sm {
+  font-size: 0.9rem;
+  text-align: center;
+}
+
+.ph-prompt {
+  font-size: 1.25rem;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.ph-options {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.ph-option,
+.ph-team {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-height: 60px;
+  padding: 12px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--fg);
+  font-size: 1.1rem;
+  font-weight: 700;
+  text-align: left;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.ph-option {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+}
+
+.ph-option:active,
+.ph-team:active,
+.ph-btn:active {
+  transform: translate(4px, 4px);
+  box-shadow: none;
+}
+
+.ph-option.is-chosen {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+.ph-option:disabled {
+  opacity: 0.4;
+}
+
+.ph-letter {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--option);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+}
+
+.ph-team {
+  border-left: 12px solid var(--team);
+}
+
+.ph-team small {
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 500;
+}
+
+.ph-input-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ph-input {
+  flex: 1;
+  width: 100%;
+  min-height: 56px;
+  padding: 0 14px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  color: var(--ink);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.ph-input:focus {
+  outline: 3px solid var(--yellow);
+  outline-offset: 0;
+}
+
+.ph-input.is-secret {
+  -webkit-text-security: disc;
+}
+
+.ph-code {
+  max-width: 220px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.56rem;
+  letter-spacing: 0.3em;
+  text-align: center;
+  text-transform: uppercase;
+}
+
+.ph-unit {
+  font-weight: 700;
+}
+
+.ph-btn {
+  min-height: 56px;
+  padding: 0 20px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.2rem;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.ph-btn:disabled {
+  opacity: 0.4;
+}
+
+.ph-btn-ghost {
+  background: var(--panel);
+  color: var(--fg);
+}
+
+.ph-accepted {
+  padding: 10px 12px;
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+  background: #123a28;
+  color: #3ddc84;
+  font-weight: 700;
+}
+
+.ph-error {
+  color: #ff4d6a;
+  font-weight: 700;
+}
+
+.ph-join {
+  gap: 18px;
+}
+
+/* ---------- Drawing ---------- */
+
+.ph-word {
+  padding: 10px 14px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--yellow);
+  color: var(--ink);
+  font-size: 1.1rem;
+  text-align: center;
+}
+
+.ph-canvas {
+  width: 100%;
+  aspect-ratio: 1;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: #fff;
+  box-shadow: 4px 4px 0 var(--ink);
+  touch-action: none;
+}
+
+.ph-tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ph-swatch {
+  width: 40px;
+  height: 40px;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+
+.ph-swatch.is-active {
+  outline: 3px solid var(--yellow);
+  outline-offset: 2px;
+}
+
+.ph-tool {
+  min-height: 40px;
+  padding: 0 12px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--panel);
+  color: var(--fg);
+  font-weight: 700;
+}
+
+.ph-tool.is-active {
+  background: var(--yellow);
+  color: var(--ink);
+}
+
+/* ---------- Buzzer: a real arcade button ---------- */
+
+.ph-buzz-wrap {
+  flex: 1;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+.ph-buzz {
+  width: min(70vw, 280px);
+  aspect-ratio: 1;
+  border: 6px solid var(--ink);
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #ff8a9b, #e11d48 55%, #9f1239);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.08rem;
+  text-shadow: 3px 3px 0 var(--ink);
+  box-shadow:
+    0 12px 0 #7f1d1d,
+    0 12px 0 6px var(--ink);
+  transition: transform 0.05s, box-shadow 0.05s;
+}
+
+.ph-buzz:active:not(:disabled),
+.ph-buzz.is-pressed {
+  transform: translateY(10px);
+  box-shadow:
+    0 2px 0 #7f1d1d,
+    0 2px 0 6px var(--ink);
+}
+
+.ph-buzz.is-pressed {
+  background: radial-gradient(circle at 35% 30%, #fde68a, #ffcc00 55%, #b45309);
+  color: var(--ink);
+  text-shadow: none;
+}

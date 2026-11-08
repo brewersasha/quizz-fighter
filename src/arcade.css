@@ -1,0 +1,999 @@
+/* ======================================================================
+   QUIZZ FIGHTER — arcade skin.
+   Loaded last: turns the neutral component styles into a 90s fighting-game
+   cabinet — pixel display font, ink outlines, hard offset shadows.
+   Long reading text (questions, descriptions) stays in Rubik for legibility.
+   ====================================================================== */
+
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* CRT scanlines — barely there, but they sell the cabinet. */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  background: repeating-linear-gradient(0deg, rgb(0 0 0 / 0.05) 0 1px, transparent 1px 3px);
+  pointer-events: none;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+/* ---------- Topbar & brand ---------- */
+
+.topbar {
+  height: 64px;
+  border-bottom: 3px solid var(--ink);
+  background: var(--surface);
+  backdrop-filter: none;
+}
+
+.brand-mark {
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--p1);
+  box-shadow: 3px 3px 0 var(--ink);
+  font-size: 1.1rem;
+}
+
+.brand-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.36rem;
+  color: var(--accent);
+  text-transform: uppercase;
+  text-shadow:
+    2px 2px 0 var(--p1),
+    4px 4px 0 var(--ink);
+  -webkit-text-stroke: 1px var(--ink);
+}
+
+.brand-name em {
+  font-style: normal;
+  color: var(--p1);
+  text-shadow:
+    2px 2px 0 var(--accent),
+    4px 4px 0 var(--ink);
+}
+
+.tab {
+  height: 38px;
+  border: 3px solid transparent;
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.93rem;
+  text-transform: uppercase;
+}
+
+.tab.is-active {
+  border-color: var(--ink);
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.tab:hover:not(.is-active) {
+  background: var(--surface-2);
+}
+
+/* ---------- Panels & cards ---------- */
+
+.panel,
+.question-card-preview,
+.module-intro:not(.module-intro-stage),
+.team-card,
+.choice-card,
+.mechanic-card,
+.reveal-card,
+.scenario-item.is-active,
+.board-dialog,
+.hotkeys-popover,
+.dropdown-menu {
+  border: 3px solid var(--ink);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-md);
+}
+
+.panel-head h2,
+.page-head h1,
+.home-hero h1 {
+  text-transform: uppercase;
+}
+
+.home-hero h1 {
+  font-size: 1.6rem;
+  color: var(--accent);
+  -webkit-text-stroke: 1px var(--ink);
+  text-shadow:
+    3px 3px 0 var(--p1),
+    6px 6px 0 var(--ink);
+}
+
+.scenario-card {
+  transition: transform 0.12s, box-shadow 0.12s;
+}
+
+.scenario-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.scenario-card::before {
+  height: 8px;
+  border-bottom: 3px solid var(--ink);
+  border-radius: 4px 4px 0 0;
+}
+
+.scenario-card-title h2 {
+  font-size: 1.36rem;
+  line-height: 1.5;
+}
+
+.scenario-card-add,
+.team-card-add {
+  border: 3px dashed var(--ink);
+  border-radius: var(--radius-lg);
+}
+
+.module-pill,
+.tag,
+.round-chip {
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+
+.mechanic-card:hover:not(:disabled),
+.choice-card:hover,
+.reveal-card:hover {
+  transform: translate(-2px, -2px);
+  box-shadow: var(--shadow-lg);
+}
+
+.mechanic-card strong,
+.choice-card strong,
+.reveal-card strong,
+.scenario-item strong {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.99rem;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.mechanic-card .tag,
+.choice-card .tag {
+  font-family: var(--font-body);
+  text-transform: none;
+}
+
+.choice-card.is-active,
+.reveal-card.is-active {
+  background: var(--accent-soft);
+  outline: 3px solid var(--accent);
+  outline-offset: -8px;
+}
+
+/* ---------- Buttons ---------- */
+
+.btn {
+  height: 42px;
+  padding: 0 16px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-size: 0.99rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: transform 0.06s, box-shadow 0.06s, background 0.12s;
+}
+
+.btn:active:not(:disabled) {
+  transform: translate(3px, 3px);
+  box-shadow: 0 0 0 var(--ink);
+}
+
+.btn-primary {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.btn-secondary {
+  background: var(--surface);
+}
+
+.btn-success {
+  background: var(--success);
+  color: #fff;
+}
+
+.btn-ghost {
+  border-color: transparent;
+  box-shadow: none;
+}
+
+.btn-ghost:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.btn-sm {
+  height: 32px;
+  padding: 0 10px;
+  font-size: 0.88rem;
+}
+
+.btn-lg {
+  height: 54px;
+  padding: 0 24px;
+  font-size: 1.2rem;
+}
+
+.btn:disabled {
+  box-shadow: none;
+}
+
+.icon-btn {
+  border: 2px solid transparent;
+  border-radius: 6px;
+}
+
+.icon-btn:hover:not(:disabled) {
+  border-color: var(--ink);
+}
+
+.link-btn {
+  color: var(--accent-text);
+}
+
+/* ---------- Inputs ---------- */
+
+.input,
+.prompt-input,
+.select-inline select,
+.stepper,
+.segmented,
+.option-row,
+.check-item,
+.team-quick-add .input {
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+}
+
+.input:focus,
+.prompt-input:focus,
+.option-row:focus-within {
+  border-color: var(--ink);
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.prompt-input {
+  font-weight: 700;
+}
+
+.segmented button {
+  border-radius: 3px;
+  font-weight: 600;
+}
+
+.segmented button.is-active {
+  background: var(--accent);
+  color: var(--on-accent);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.field-label {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.field-label .field-hint {
+  font-family: var(--font-body);
+  text-transform: none;
+}
+
+.option-row.is-correct {
+  border-color: var(--success);
+}
+
+.switch {
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+
+.switch::after {
+  top: 1px;
+  left: 1px;
+  border-radius: 2px;
+  background: var(--ink);
+}
+
+.switch-row input:checked + .switch {
+  background: var(--accent);
+}
+
+.callout {
+  border: 2px solid var(--ink);
+  border-radius: 6px;
+}
+
+.toast {
+  border: 3px solid var(--accent);
+  border-radius: 6px;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+/* ---------- Builder sidebar ---------- */
+
+.question-item.is-active,
+.round-header.is-active {
+  background: var(--accent-soft);
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+
+.question-number {
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.question-item.is-active .question-number {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.scenario-trigger {
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.99rem;
+  text-transform: uppercase;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.scenario-trigger:hover,
+.scenario-trigger[aria-expanded='true'] {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+/* ---------- Question cards & options ---------- */
+
+.option-tile {
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.option-letter {
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.04rem;
+}
+
+.question-card-stage .option-letter {
+  font-size: 1.44rem;
+}
+
+.question-prompt {
+  font-weight: 800;
+}
+
+.question-card-stage .option-tile {
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.option-tile.is-picked {
+  box-shadow: 5px 5px 0 var(--ink), 0 0 0 4px var(--pick);
+}
+
+.option-tile.is-correct {
+  border-color: var(--ink);
+  background: var(--success);
+  color: #fff;
+}
+
+.option-tile.is-correct > .icon {
+  color: #fff;
+}
+
+.option-tile.is-wrong {
+  border-color: var(--ink);
+  background: var(--danger);
+  color: #fff;
+}
+
+.option-tile.is-wrong > .icon {
+  color: #fff;
+}
+
+.picked-tag {
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.answer-reveal {
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: var(--success);
+  color: #fff;
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.answer-reveal .icon {
+  color: #fff;
+}
+
+.value-badge,
+.round-chip {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+.value-badge {
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 3px 3px 0 var(--ink);
+}
+
+.value-badge strong {
+  font-size: 1.28rem;
+  color: var(--accent-text);
+}
+
+/* ---------- Live stage: the arena ---------- */
+
+.stage {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(900px 500px at 50% 0%, color-mix(in srgb, var(--module, var(--p1)) 26%, transparent), transparent),
+    var(--bg);
+}
+
+/* Perspective floor grid, like a fighting-game stage. */
+.stage::before {
+  content: '';
+  position: absolute;
+  right: -50%;
+  bottom: 0;
+  left: -50%;
+  height: 50%;
+  background-image:
+    linear-gradient(var(--grid) 2px, transparent 2px),
+    linear-gradient(90deg, var(--grid) 2px, transparent 2px);
+  background-size: 64px 64px;
+  transform: perspective(380px) rotateX(62deg);
+  transform-origin: bottom;
+  pointer-events: none;
+}
+
+.stage > * {
+  position: relative;
+}
+
+.stage-bar {
+  border-bottom: 3px solid var(--ink);
+  background: color-mix(in srgb, var(--surface) 85%, transparent);
+}
+
+.progress-track {
+  height: 12px;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  background: var(--surface-3);
+}
+
+.progress-fill {
+  border-radius: 0;
+  background: repeating-linear-gradient(90deg, var(--accent) 0 10px, var(--accent-hover) 10px 12px);
+}
+
+.stage-progress-text {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+  text-transform: uppercase;
+}
+
+.turn-banner {
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background: var(--team);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.99rem;
+  text-transform: uppercase;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+/* Arcade timer: big yellow digits in a black box. */
+.timer {
+  width: 92px;
+  height: 76px;
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+  background: #05030f;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.timer svg {
+  display: none;
+}
+
+.timer-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 2.88rem;
+  color: #ffcc00;
+  text-shadow: 3px 3px 0 #e11d48;
+}
+
+.timer.is-low .timer-value {
+  color: #ff8a00;
+  animation: blink 0.5s steps(1) infinite;
+}
+
+.timer.is-over .timer-value {
+  color: #ff4d6a;
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.2;
+  }
+}
+
+/* Footer score chips become health bars. */
+.stage-footer {
+  border-top: 3px solid var(--ink);
+  background: var(--surface);
+}
+
+.score-chip {
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  background:
+    linear-gradient(90deg, color-mix(in srgb, var(--team) 38%, transparent) calc(var(--hp, 0) * 100%), transparent 0) no-repeat,
+    var(--surface);
+  box-shadow: 3px 3px 0 var(--ink);
+  transition: background-size 0.6s;
+}
+
+.score-chip.is-awarded {
+  border-color: var(--ink);
+  box-shadow: 3px 3px 0 var(--ink), 0 0 0 3px var(--team);
+}
+
+.score-chip.is-turn {
+  animation: turn-glow 1s steps(2) infinite;
+}
+
+@keyframes turn-glow {
+  50% {
+    box-shadow: 3px 3px 0 var(--ink), 0 0 0 3px var(--accent);
+  }
+}
+
+.score-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.score-value {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+  color: var(--text);
+}
+
+.score-key {
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.score-delta {
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+}
+
+.stage-nav .icon-btn {
+  border: 3px solid var(--ink);
+  box-shadow: 3px 3px 0 var(--ink);
+  background: var(--surface);
+}
+
+/* ---------- Module intro: ROUND N / FIGHT! ---------- */
+
+.round-banner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 8px;
+}
+
+.round-banner span {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(1.82rem, 4vw, 3.38rem);
+  color: var(--accent);
+  text-transform: uppercase;
+  -webkit-text-stroke: 2px var(--ink);
+  text-shadow:
+    4px 4px 0 var(--p1),
+    8px 8px 0 var(--ink);
+  animation: slam 0.5s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.round-banner strong {
+  font-family: var(--font-display);
+  font-size: clamp(1.3rem, 2.6vw, 2.08rem);
+  font-weight: 700;
+  color: var(--p1);
+  text-transform: uppercase;
+  -webkit-text-stroke: 1px var(--ink);
+  text-shadow: 4px 4px 0 var(--ink);
+  animation:
+    slam 0.5s 0.35s cubic-bezier(0.2, 1.6, 0.4, 1) both,
+    blink 0.9s 1s steps(1) 3;
+}
+
+@keyframes slam {
+  from {
+    opacity: 0;
+    transform: scale(2.6);
+  }
+}
+
+.module-intro-stage .module-intro-emoji {
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.module-intro-stage h2 {
+  font-size: clamp(1.2rem, 3.4vw, 2.2rem);
+  text-transform: uppercase;
+}
+
+.module-intro-kicker {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.96rem;
+}
+
+.module-intro-emoji {
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+}
+
+/* ---------- Results & scoreboard ---------- */
+
+.ko-banner {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(3.9rem, 10vw, 7.8rem);
+  line-height: 1;
+  color: var(--p1);
+  -webkit-text-stroke: 3px var(--ink);
+  text-shadow:
+    6px 6px 0 var(--accent),
+    12px 12px 0 var(--ink);
+  animation: slam 0.6s cubic-bezier(0.2, 1.6, 0.4, 1) both;
+}
+
+.results-hero h1 {
+  font-size: 1.1rem;
+  line-height: 1.6;
+  text-transform: uppercase;
+}
+
+.results-trophy {
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  box-shadow: 6px 6px 0 var(--ink);
+}
+
+.ranking-row {
+  border: 3px solid var(--ink);
+  border-radius: 4px;
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.ranking-row.is-first {
+  border-color: var(--ink);
+  box-shadow: 4px 4px 0 var(--ink), 0 0 0 3px var(--accent);
+}
+
+.ranking-bar {
+  background: color-mix(in srgb, var(--team) 32%, transparent);
+}
+
+.ranking-name {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.12rem;
+  text-transform: uppercase;
+}
+
+.ranking-score {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.6rem;
+}
+
+.board-dialog .ranking-name {
+  font-size: 1.36rem;
+}
+
+.board-dialog .ranking-score {
+  font-size: 2.08rem;
+}
+
+.board-head h2 {
+  font-size: 1.4rem;
+  color: var(--accent);
+  -webkit-text-stroke: 1px var(--ink);
+  text-shadow:
+    3px 3px 0 var(--p1),
+    6px 6px 0 var(--ink);
+}
+
+.board-backdrop {
+  background: rgb(5 3 15 / 0.72);
+}
+
+/* ---------- Mechanic surfaces ---------- */
+
+.headline-word,
+.buzz-row,
+.closest-list li,
+.fragment-btn,
+.host-panel,
+.team-pill,
+.draw-frame,
+.media-frame {
+  border: 3px solid var(--ink);
+  border-radius: 6px;
+}
+
+.headline-word,
+.buzz-row {
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.headline-word {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 1.92rem;
+}
+
+.headline-word.is-open {
+  font-family: var(--font-body);
+  font-weight: 800;
+}
+
+.host-panel {
+  border-style: dashed;
+}
+
+.buzz-place,
+.connect-code {
+  font-family: var(--font-display);
+  font-weight: 700;
+}
+
+.connect-code {
+  color: var(--accent);
+  -webkit-text-stroke: 1px var(--ink);
+  text-shadow:
+    3px 3px 0 var(--p1),
+    5px 5px 0 var(--ink);
+}
+
+.connect-qr {
+  border: 3px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+}
+
+.step-num {
+  border: 2px solid var(--ink);
+  border-radius: 3px;
+  background: var(--accent);
+  color: var(--on-accent);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  body::after {
+    display: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .brand-name {
+    display: none;
+  }
+}
+
+/* ---------- Reading text stays in Rubik ---------- */
+
+.question-prompt,
+.stage-prompt .question-prompt {
+  font-family: var(--font-body);
+  font-weight: 800;
+  line-height: 1.25;
+  text-transform: none;
+}
+
+/* ---------- Image uploader ---------- */
+
+.uploader {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px;
+  border: 3px dashed var(--ink);
+  border-radius: 6px;
+  background: var(--surface-2);
+  transition: background 0.12s;
+}
+
+.uploader:focus-visible,
+.uploader.is-dragging {
+  background: var(--accent-soft);
+  border-style: solid;
+}
+
+.uploader > .icon {
+  flex: none;
+  margin: 10px;
+  color: var(--muted);
+}
+
+.uploader-thumb {
+  flex: none;
+  width: 72px;
+  height: 72px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  object-fit: cover;
+}
+
+.uploader-text {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.9rem;
+}
+
+.uploader-error {
+  color: var(--danger);
+  font-weight: 600;
+}
+
+/* ---------- Reveal lab ---------- */
+
+.reveal-lab {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px;
+  border: 3px solid var(--ink);
+  border-radius: 8px;
+  background: var(--surface-2);
+  box-shadow: var(--shadow-sm);
+}
+
+.reveal-lab-methods {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.lab-chip {
+  height: 32px;
+  padding: 0 10px;
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  background: var(--surface);
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  box-shadow: 2px 2px 0 var(--ink);
+}
+
+.lab-chip:hover {
+  background: var(--accent-soft);
+}
+
+.lab-chip.is-active {
+  background: var(--accent);
+  color: var(--on-accent);
+}
+
+.reveal-lab-stage {
+  --max-h: 340px;
+  display: flex;
+  justify-content: center;
+  padding: 10px;
+  border-radius: 6px;
+  background: #05030f;
+}
+
+.reveal-lab-stage .degraded {
+  border: 2px solid var(--ink);
+}
+
+.reveal-lab-controls {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.reveal-lab-controls input[type='range'] {
+  flex: 1;
+  accent-color: var(--accent);
+}
+
+.reveal-lab-step {
+  min-width: 150px;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.8rem;
+  text-align: right;
+}
+
+.reveal-lab-steps {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.setup-step h2 .field-hint {
+  font-family: var(--font-body);
+  font-size: 0.8rem;
+}
