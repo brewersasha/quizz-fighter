@@ -93,6 +93,8 @@ function readBody(request: IncomingMessage) {
       if (body.length > 4096) request.destroy()
     })
     request.on('end', () => resolve(body))
+    // A destroyed (oversized) request never ends: settle anyway so nothing hangs.
+    request.on('close', () => resolve(body))
   })
 }
 
@@ -104,8 +106,11 @@ export function createAuth(password: string | undefined): Auth {
   const token = createHash('sha256').update(`quizz-fighter:${secret}`).digest('hex').slice(0, 40)
   const failures = new Map<string, { count: number; until: number }>()
 
-  const setCookie = (response: ServerResponse) =>
-    response.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${MONTH}`)
+  // Behind HTTPS (the proxy says so) the cookie is also marked Secure.
+  const setCookie = (response: ServerResponse) => {
+    const secure = response.req?.headers['x-forwarded-proto'] === 'https' ? '; Secure' : ''
+    response.setHeader('Set-Cookie', `${COOKIE}=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${MONTH}${secure}`)
+  }
   const isAuthorized = (request: IncomingMessage) => sameText(readCookie(request, COOKIE) ?? '', token)
   const redirect = (response: ServerResponse, location: string) => {
     response.statusCode = 303

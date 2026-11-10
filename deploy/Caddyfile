@@ -1,0 +1,10 @@
+# Caddy gets and renews the HTTPS certificate for the domain by itself (Let's Encrypt).
+quizzfighter.space {
+	encode zstd gzip
+	# WebSocket (captains' phones) is proxied automatically.
+	reverse_proxy 127.0.0.1:5199
+}
+
+www.quizzfighter.space {
+	redir https://quizzfighter.space{uri} permanent
+}

@@ -1,0 +1,29 @@
+[Unit]
+Description=Quizz Fighter (game server)
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=quizz
+Group=quizz
+WorkingDirectory=/opt/quizz-fighter
+# Settings (QUIZ_PASSWORD, PUBLIC_URL, PORT, HOST) are read from /opt/quizz-fighter/.env.local
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node server/prod.ts
+Restart=always
+RestartSec=3
+
+# Hardening: the app only needs to read its folder and listen on localhost.
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadOnlyPaths=/opt/quizz-fighter
+ProtectKernelTunables=true
+ProtectControlGroups=true
+RestrictSUIDSGID=true
+MemoryMax=600M
+
+[Install]
+WantedBy=multi-user.target

@@ -138,7 +138,18 @@ function lanAddresses(port: number) {
     .map((net) => `http://${net!.address}:${port}`)
 }
 
-export function createRoomServer(auth: Auth = createAuth(undefined)) {
+/**
+ * Where phones should open the game. On a public server that is the site's own address
+ * (PUBLIC_URL, or the Host the browser used behind the proxy); on a laptop, its Wi-Fi addresses.
+ */
+function joinAddresses(request: IncomingMessage, publicUrl?: string) {
+  if (publicUrl) return [publicUrl.replace(/\/+$/, '')]
+  const forwardedHost = request.headers['x-forwarded-host'] as string | undefined
+  if (forwardedHost) return [`${(request.headers['x-forwarded-proto'] as string | undefined) ?? 'https'}://${forwardedHost}`]
+  return lanAddresses(request.socket.localPort ?? 80)
+}
+
+export function createRoomServer(auth: Auth = createAuth(undefined), publicUrl?: string) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: 4 * 1024 * 1024 })
 
   wss.on('connection', (socket) => {
@@ -179,7 +190,7 @@ export function createRoomServer(auth: Auth = createAuth(undefined)) {
     info(request: IncomingMessage, response: ServerResponse) {
       response.setHeader('Content-Type', 'application/json')
       // `key` lets the host put an auto-login into the captains' QR link (only reachable when logged in).
-      response.end(JSON.stringify({ addresses: lanAddresses(request.socket.localPort ?? 80), key: auth.token }))
+      response.end(JSON.stringify({ addresses: joinAddresses(request, publicUrl), key: auth.token }))
     },
   }
 }
