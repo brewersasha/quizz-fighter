@@ -1,13 +1,14 @@
 /**
  * Production server: serves the built app from dist/, the captains' room WebSocket and the password gate.
  * Run with `npm run build && npm start` (Node 22.18+ runs this TypeScript file directly).
- * Settings come from the environment or .env.local: QUIZ_PASSWORD, PORT, HOST, PUBLIC_URL.
+ * Settings come from the environment or .env.local: QUIZ_PASSWORD, PORT, HOST, PUBLIC_URL, DATA_DIR.
  */
 import { existsSync, readFileSync, statSync, createReadStream } from 'node:fs'
 import { createServer } from 'node:http'
 import { extname, join, normalize, resolve } from 'node:path'
 import { INFO_PATH } from '../src/live/protocol.ts'
 import { createAuth } from './auth.ts'
+import { createProjectStore, dataDirFrom } from './projectStore.ts'
 import { createRoomServer } from './rooms.ts'
 
 const ROOT = resolve(import.meta.dirname, '..')
@@ -50,6 +51,7 @@ if (!existsSync(join(DIST, 'index.html'))) {
 const auth = createAuth(process.env.QUIZ_PASSWORD)
 if (!auth.enabled) console.warn('[quizz-fighter] QUIZ_PASSWORD не задано — сайт відкритий без пароля')
 const rooms = createRoomServer(auth, process.env.PUBLIC_URL)
+const store = createProjectStore(dataDirFrom(ROOT))
 
 /** One bad request must never take the server down. */
 function fail(response: import('node:http').ServerResponse, status: number) {
@@ -65,6 +67,10 @@ const server = createServer((request, response) => {
     const url = new URL(request.url ?? '/', 'http://local')
     if (url.pathname === INFO_PATH) {
       rooms.info(request, response)
+      return
+    }
+    if (url.pathname === store.path) {
+      store.handle(request, response).catch(() => fail(response, 500))
       return
     }
     if (request.method !== 'GET' && request.method !== 'HEAD') {

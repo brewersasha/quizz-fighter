@@ -4,6 +4,7 @@ import type { Duplex } from 'node:stream'
 import type { Plugin } from 'vite'
 import { WebSocket, WebSocketServer } from 'ws'
 import { createAuth, type Auth } from './auth.ts'
+import { createProjectStore, dataDirFrom } from './projectStore.ts'
 import { INFO_PATH, WS_PATH, type ClientMessage, type HostSync, type ServerMessage } from '../src/live/protocol.ts'
 
 /**
@@ -205,6 +206,10 @@ export function roomsPlugin({ password }: { password?: string } = {}): Plugin {
     const rooms = createRoomServer(auth)
     ;(server.httpServer as import('node:http').Server | null)?.on('upgrade', rooms.upgrade)
     server.middlewares.use(INFO_PATH, (request, response) => rooms.info(request, response))
+    const store = createProjectStore(dataDirFrom(process.cwd()))
+    server.middlewares.use(store.path, (request, response, next) => {
+      store.handle(request, response).catch(next)
+    })
   }
   return {
     name: 'trivia-rooms',

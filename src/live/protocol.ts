@@ -67,3 +67,7 @@ export type ServerMessage =
 
 export const WS_PATH = '/trivia-ws'
 export const INFO_PATH = '/trivia-info'
+
+/** The game plan saved on the server (shared by every computer that logs in). */
+export const PROJECT_PATH = '/api/project'
+export type StoredProject = { revision: number; updatedAt: string | null; project: unknown }

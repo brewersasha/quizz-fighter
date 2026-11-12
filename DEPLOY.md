@@ -59,5 +59,10 @@ ssh root@<IP> bash /opt/quizz-fighter/deploy/update.sh
 | Логи гри | `journalctl -u quizz-fighter -f` |
 | Логи HTTPS/Caddy | `journalctl -u caddy -f` |
 | Змінити пароль | `nano /opt/quizz-fighter/.env.local` → `systemctl restart quizz-fighter` |
+| Збережена гра | `/var/lib/quizz-fighter/project.json` |
+| Бекапи гри | `ls /var/lib/quizz-fighter/backups/` |
+| Відновити бекап | `cp /var/lib/quizz-fighter/backups/<файл>.json /var/lib/quizz-fighter/project.json` → `systemctl restart quizz-fighter` |
 
-Дані гри (сценарії, питання) поки живуть у браузері ведучого — перенесіть їх через «Експорт / Імпорт».
+Гра (сценарії, питання, команди) зберігається на сервері. Після першого деплою відкрийте сайт у браузері,
+де вже є ваша гра, — вона сама вивантажиться на сервер (значок хмари в шапці стане зеленим).
+Якщо на тому браузері гри вже немає — «Імпорт» JSON-файлу, і вона так само збережеться на сервері.

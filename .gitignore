@@ -27,3 +27,6 @@ dist-ssr
 # Local secrets (site password)
 .env
 .env.*
+
+# Saved game plan and its backups (dev server)
+/data

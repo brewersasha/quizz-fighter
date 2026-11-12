@@ -7,7 +7,8 @@ export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   return {
     plugins: [react(), roomsPlugin({ password: env.QUIZ_PASSWORD })],
-    server: { host: true },
+    // data/ holds the saved game plan; writing it must not reload the page.
+    server: { host: true, watch: { ignored: ['**/data/**'] } },
     preview: { host: true },
   }
 })

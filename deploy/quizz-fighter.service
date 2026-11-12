@@ -10,6 +10,9 @@ Group=quizz
 WorkingDirectory=/opt/quizz-fighter
 # Settings (QUIZ_PASSWORD, PUBLIC_URL, PORT, HOST) are read from /opt/quizz-fighter/.env.local
 Environment=NODE_ENV=production
+# The saved game plan and backups live in /var/lib/quizz-fighter (created and owned by systemd).
+StateDirectory=quizz-fighter
+Environment=DATA_DIR=/var/lib/quizz-fighter
 ExecStart=/usr/bin/node server/prod.ts
 Restart=always
 RestartSec=3

@@ -2088,3 +2088,37 @@ kbd {
 .chip-row {
   flex-wrap: nowrap;
 }
+
+/* ---------- Server save indicator ---------- */
+
+.cloud-status:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+.cloud-status.is-saved {
+  color: var(--success, #22c55e);
+}
+
+.cloud-status.is-loading,
+.cloud-status.is-saving {
+  animation: cloud-pulse 1s ease-in-out infinite alternate;
+}
+
+.cloud-status.is-offline,
+.cloud-status.is-error {
+  color: var(--danger);
+}
+
+@keyframes cloud-pulse {
+  from {
+    opacity: 0.35;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cloud-status.is-loading,
+  .cloud-status.is-saving {
+    animation: none;
+  }
+}

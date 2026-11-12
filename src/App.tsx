@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import './App.css'
 import './mechanics.css'
 import './arcade.css'
@@ -13,11 +13,20 @@ import { HomePage } from './home/HomePage'
 import { LiveStage } from './game/LiveStage'
 import { Results } from './game/Results'
 import { ToastContext, usePersistentState, useToasts } from './hooks'
+import { useCloudProject, type CloudStatus } from './live/cloud'
 import { phoneSync } from './live/phone'
 import { RoomContext, useRoomConnection } from './live/room'
 import type { GameSession, Project, SetProject } from './types'
 
 type View = 'home' | 'builder' | 'teams' | 'play'
+
+const CLOUD_LABELS: Record<CloudStatus, string> = {
+  loading: 'Завантаження гри з сервера…',
+  saving: 'Зберігаю на сервері…',
+  saved: 'Збережено на сервері',
+  offline: 'Сервер недоступний — зміни збережено в браузері, повторю спробу. Натисніть, щоб спробувати зараз',
+  error: 'Не вдалося зв’язатися з сервером. Натисніть, щоб спробувати ще раз',
+}
 type Theme = 'light' | 'dark'
 
 const TABS: { key: Exclude<View, 'play'>; label: string; icon: IconName }[] = [
@@ -53,6 +62,15 @@ function App() {
   const fileInput = useRef<HTMLInputElement>(null)
 
   const setProject: SetProject = (update) => setProjectState((current) => update(current))
+
+  const replaceProject = useCallback(
+    (next: Project) => {
+      setProjectState(next)
+      setScenarioId((current) => (next.scenarios.some((scenario) => scenario.id === current) ? current : (next.scenarios[0]?.id ?? '')))
+    },
+    [setProjectState, setScenarioId],
+  )
+  const cloud = useCloudProject({ project, replaceProject, notify, paused: isPlaying })
 
   useEffect(() => {
     document.documentElement.dataset.theme = theme
@@ -151,6 +169,16 @@ function App() {
             </nav>
 
             <div className="topbar-actions">
+              <button
+                type="button"
+                className={`icon-btn cloud-status is-${cloud.status}`}
+                aria-label={CLOUD_LABELS[cloud.status]}
+                title={CLOUD_LABELS[cloud.status]}
+                onClick={cloud.retry}
+                disabled={cloud.status === 'saved' || cloud.status === 'loading' || cloud.status === 'saving'}
+              >
+                <Icon name="cloud" size={16} />
+              </button>
               <IconButton icon="upload" label="Імпортувати гру з файлу" onClick={() => fileInput.current?.click()} />
               <IconButton icon="download" label="Експортувати гру у файл" onClick={exportProject} />
               <IconButton
