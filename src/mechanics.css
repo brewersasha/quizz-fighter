@@ -273,6 +273,61 @@
   font-size: clamp(1.05rem, 1.8vw, 1.35rem);
 }
 
+.module-intro-facts {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  width: min(760px, 100%);
+  gap: 12px;
+}
+
+.module-intro-fact {
+  display: flex;
+  min-height: 112px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 16px 18px;
+  border: 2px solid color-mix(in srgb, var(--module) 55%, var(--border));
+  border-radius: var(--radius-lg);
+  background: color-mix(in srgb, var(--module) 10%, var(--surface));
+}
+
+.module-intro-fact-label {
+  color: var(--text-2);
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
+.module-intro-fact strong {
+  color: var(--module);
+  font-size: clamp(1.05rem, 2vw, 1.35rem);
+  line-height: 1.15;
+}
+
+.module-intro-fact > span:last-child {
+  color: var(--text-2);
+  font-size: 0.9rem;
+}
+
+.module-intro-count {
+  color: var(--text-2);
+  font-size: 0.86rem;
+  font-weight: 700;
+}
+
+.module-intro-stage p {
+  display: none;
+}
+
+@media (max-width: 700px) {
+  .module-intro-facts {
+    grid-template-columns: 1fr;
+  }
+}
+
 /* ---------- Degraded picture ---------- */
 
 .degraded {

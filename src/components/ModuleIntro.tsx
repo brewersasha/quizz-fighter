@@ -18,15 +18,15 @@ export function ModuleIntro({
   const meta = MECHANICS[module.mechanic]
   const phoneSupport = PHONE_SUPPORT[module.mechanic]
   const participation = ONE_TEAM_MECHANICS.includes(module.mechanic)
-    ? 'Одна команда на питання, по черзі'
+    ? { title: 'ПО ЧЕРЗІ', detail: 'Одна команда на питання' }
     : module.answerMode === 'sequential'
-      ? 'Команди відповідають по черзі'
-      : 'Відповідають усі одночасно'
+      ? { title: 'ПО ЧЕРЗІ', detail: 'Команди відповідають по черзі' }
+      : { title: 'УСІ ОДНОЧАСНО', detail: 'Відповідають усі команди' }
   const scoring = phoneSupport === 'required'
-    ? 'Відповіді — через телефони; ведучий перевіряє/зараховує'
+    ? { title: 'ЧЕРЕЗ ТЕЛЕФОН', detail: 'Відповідь приймає ведучий/телефон' }
     : phoneSupport === 'optional'
-      ? 'Відповіді — через телефони або ведучий позначає'
-      : 'Відповіді вголос — ведучий позначає'
+      ? { title: 'ТЕЛЕФОН АБО ВЕДУЧИЙ', detail: 'Капітани або ведучий позначає' }
+      : { title: 'ВЕДУЧИЙ ПОЗНАЧАЄ', detail: 'Відповідайте вголос' }
 
   return (
     <div className={`module-intro module-intro-${variant}`} style={{ '--module': module.color } as CSSProperties}>
@@ -42,11 +42,19 @@ export function ModuleIntro({
       <span className="module-intro-kicker">{meta.name}</span>
       <h2>{module.name || meta.name}</h2>
       <p>{meta.rules}</p>
-      <div className="module-intro-tags">
-        <span className="tag">{participation}</span>
-        <span className="tag">{scoring}</span>
-        <span className="tag">{pluralize(questionCount, 'питання', 'питання', 'питань')}</span>
+      <div className="module-intro-facts">
+        <div className="module-intro-fact">
+          <span className="module-intro-fact-label">Хто відповідає</span>
+          <strong>{participation.title}</strong>
+          <span>{participation.detail}</span>
+        </div>
+        <div className="module-intro-fact">
+          <span className="module-intro-fact-label">Як приймається</span>
+          <strong>{scoring.title}</strong>
+          <span>{scoring.detail}</span>
+        </div>
       </div>
+      <div className="module-intro-count">{pluralize(questionCount, 'питання', 'питання', 'питань')}</div>
     </div>
   )
 }

@@ -897,8 +897,34 @@ button.score-chip:hover {
   font-size: 0.9rem;
 }
 
-.stage .stage-prompt .question-prompt {
+.stage .module-intro-facts {
+  gap: 16px;
+}
+
+.stage .module-intro-fact {
+  min-height: 118px;
+  border: 3px solid var(--neon);
+  border-radius: 8px;
+  background: rgb(5 11 45 / 0.88);
+  box-shadow: 5px 5px 0 var(--ink), 0 0 18px rgb(61 123 255 / 0.25);
+}
+
+.stage .module-intro-fact-label {
+  color: #aebeff;
+}
+
+.stage .module-intro-fact strong {
+  color: #fff;
+  font-size: clamp(1.15rem, 2.2vw, 1.55rem);
   text-shadow: 3px 3px 0 var(--ink);
+}
+
+.stage .module-intro-fact > span:last-child {
+  color: #dbe5ff;
+}
+
+.stage .module-intro-count {
+  color: #bcd0ff;
 }
 
 /* ======================================================================
@@ -1113,7 +1139,7 @@ button.score-chip:hover {
   font-weight: 800;
 }
 
-.score-chip.is-compact .score-value {
+.score_chip.is-compact .score-value {
   font-size: 1.6rem;
 }
 
@@ -1202,7 +1228,7 @@ button.score-chip:hover {
   font-size: 1.6rem;
 }
 
-.score-chip.is-compact .score-value {
+.score_chip.is-compact .score-value {
   font-size: 1.3rem;
 }
 
