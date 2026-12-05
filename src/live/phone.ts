@@ -1,5 +1,5 @@
 import { playableOptions } from '../data'
-import { MECHANICS, WRITTEN_ANSWER_MECHANICS, maxBet, parseNumber } from '../mechanics'
+import { MECHANICS, WRITTEN_ANSWER_MECHANICS, answerMatches, maxBet, parseNumber } from '../mechanics'
 import type { GameModule, Question, QuestionState, Team } from '../types'
 import type { HostSync, PhoneScreen, Submission, TeamPrivate } from './protocol'
 import { formatNumber } from '../format'
@@ -147,10 +147,27 @@ export function applySubmission(
       if (!WRITTEN_ANSWER_MECHANICS.includes(module.mechanic) || state.phase === 'answers') return state
       if (module.mechanic === 'draw' && ctx.drawer?.id === teamId) return state
       if (module.mechanic !== 'draw' && module.answerMode === 'sequential' && ctx.turnTeam && ctx.turnTeam.id !== teamId) return state
+
+      const alreadyCorrect = module.mechanic === 'clues' && state.textSteps?.[teamId] !== undefined
+      if (alreadyCorrect) {
+        // Once a team gives the correct answer, keep its first/lowest-value clue step fixed.
+        return state
+      }
+
+      if (module.mechanic === 'clues' && answerMatches(text, question.answer)) {
+        return {
+          ...state,
+          texts: { ...state.texts, [teamId]: text },
+          textSteps: { ...state.textSteps, [teamId]: state.step ?? 0 },
+        }
+      }
+
       return {
         ...state,
         texts: { ...state.texts, [teamId]: text },
-        textSteps: { ...state.textSteps, [teamId]: state.step ?? 0 },
+        textSteps: module.mechanic === 'clues'
+          ? state.textSteps
+          : { ...state.textSteps, [teamId]: state.step ?? 0 },
       }
     }
     case 'bet': {

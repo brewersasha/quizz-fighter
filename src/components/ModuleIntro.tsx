@@ -1,6 +1,6 @@
 import type { CSSProperties } from 'react'
 import { pluralize } from '../data'
-import { MECHANICS, ONE_TEAM_MECHANICS } from '../mechanics'
+import { MECHANICS, ONE_TEAM_MECHANICS, PHONE_SUPPORT } from '../mechanics'
 import type { GameModule } from '../types'
 
 export function ModuleIntro({
@@ -16,6 +16,18 @@ export function ModuleIntro({
   round?: number
 }) {
   const meta = MECHANICS[module.mechanic]
+  const phoneSupport = PHONE_SUPPORT[module.mechanic]
+  const participation = ONE_TEAM_MECHANICS.includes(module.mechanic)
+    ? 'Одна команда на питання, по черзі'
+    : module.answerMode === 'sequential'
+      ? 'Команди відповідають по черзі'
+      : 'Відповідають усі одночасно'
+  const scoring = phoneSupport === 'required'
+    ? 'Відповіді — через телефони; ведучий перевіряє/зараховує'
+    : phoneSupport === 'optional'
+      ? 'Відповіді — через телефони або ведучий позначає'
+      : 'Відповіді вголос — ведучий позначає'
+
   return (
     <div className={`module-intro module-intro-${variant}`} style={{ '--module': module.color } as CSSProperties}>
       {round ? (
@@ -31,13 +43,8 @@ export function ModuleIntro({
       <h2>{module.name || meta.name}</h2>
       <p>{meta.rules}</p>
       <div className="module-intro-tags">
-        <span className="tag">
-          {ONE_TEAM_MECHANICS.includes(module.mechanic)
-            ? 'Одна команда на питання, по черзі'
-            : module.answerMode === 'simultaneous'
-              ? 'Відповідають усі одночасно'
-              : 'Команди відповідають по черзі'}
-        </span>
+        <span className="tag">{participation}</span>
+        <span className="tag">{scoring}</span>
         <span className="tag">{pluralize(questionCount, 'питання', 'питання', 'питань')}</span>
       </div>
     </div>
