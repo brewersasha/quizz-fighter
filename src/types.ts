@@ -109,6 +109,8 @@ export type QuestionState = {
   texts?: Record<string, string>
   /** music, pixel: the reveal step each team's written answer arrived at (earlier = more points). */
   textSteps?: Record<string, number>
+  /** clues: teams whose submitted answer matched automatically at the hint stage. */
+  clueCorrect?: string[]
   /** headline: words the host opened during the round (each is a hint and costs points). */
   hints?: number[]
   /** headline: after the reveal, the words the host marks as guessed by the team. */

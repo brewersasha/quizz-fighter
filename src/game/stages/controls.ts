@@ -18,15 +18,23 @@ export function currentValue({ module, question, state }: StageProps) {
 }
 
 function awardChip(props: StageProps): StageControls['chip'] {
+  const valueForTeam = (team: Team) =>
+    props.module.mechanic === 'clues'
+      ? stepValue(props.question.points, props.state.textSteps?.[team.id] ?? 0, stepCount(props.module, props.question))
+      : currentValue(props)
   const value = currentValue(props)
   return {
-    label: () => `+${formatNumber(value)}`,
+    label: (team) => `+${formatNumber(valueForTeam(team))}`,
     active: (team) => team.id in (props.state.awards ?? {}),
     toggle: (team) =>
       props.update((state) => {
         const awards = { ...state.awards }
         if (team.id in awards) delete awards[team.id]
-        else awards[team.id] = value
+        else {
+          awards[team.id] = props.module.mechanic === 'clues'
+            ? stepValue(props.question.points, state.textSteps?.[team.id] ?? 0, stepCount(props.module, props.question))
+            : value
+        }
         return { ...state, awards }
       }),
   }

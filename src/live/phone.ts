@@ -148,26 +148,21 @@ export function applySubmission(
       if (module.mechanic === 'draw' && ctx.drawer?.id === teamId) return state
       if (module.mechanic !== 'draw' && module.answerMode === 'sequential' && ctx.turnTeam && ctx.turnTeam.id !== teamId) return state
 
-      const alreadyCorrect = module.mechanic === 'clues' && state.textSteps?.[teamId] !== undefined
-      if (alreadyCorrect) {
-        // Once a team gives the correct answer, keep its first/lowest-value clue step fixed.
-        return state
-      }
+      const alreadyCorrect = module.mechanic === 'clues' && state.clueCorrect?.includes(teamId)
+      if (alreadyCorrect) return state
 
-      if (module.mechanic === 'clues' && answerMatches(text, question.answer)) {
-        return {
-          ...state,
-          texts: { ...state.texts, [teamId]: text },
-          textSteps: { ...state.textSteps, [teamId]: state.step ?? 0 },
-        }
-      }
+      const exactMatch = module.mechanic === 'clues' && answerMatches(text, question.answer)
+      const textSteps = module.mechanic === 'clues'
+        ? { ...state.textSteps, [teamId]: state.step ?? 0 }
+        : { ...state.textSteps, [teamId]: state.step ?? 0 }
 
       return {
         ...state,
         texts: { ...state.texts, [teamId]: text },
-        textSteps: module.mechanic === 'clues'
-          ? state.textSteps
-          : { ...state.textSteps, [teamId]: state.step ?? 0 },
+        textSteps,
+        clueCorrect: exactMatch
+          ? [...new Set([...(state.clueCorrect ?? []), teamId])]
+          : state.clueCorrect,
       }
     }
     case 'bet': {
