@@ -50,11 +50,14 @@ export function StagePrompt({ text, kicker }: { text: string; kicker?: string })
   )
 }
 
-export function AnswerReveal({ text }: { text: string }) {
+export function AnswerReveal({ text, explanation }: { text: string; explanation?: string }) {
   return (
     <div className="answer-reveal" role="status">
-      <Icon name="check" size={20} />
-      <span>{text}</span>
+      <div className="answer-reveal-main">
+        <Icon name="check" size={20} />
+        <span>{text}</span>
+      </div>
+      {explanation?.trim() ? <p className="answer-explanation">{explanation.trim()}</p> : null}
     </div>
   )
 }

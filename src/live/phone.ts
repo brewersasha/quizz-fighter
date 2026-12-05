@@ -47,7 +47,7 @@ export function phoneSync(ctx: PhoneContext | null, teams: Team[]): HostSync {
 
   if (state.revealed) {
     for (const team of teams) byTeam[team.id] = { delta: ctx.deltas[team.id] ?? 0 }
-    return result({ kind: 'reveal', title: 'Правильна відповідь', text: revealText(module, question) })
+    return result({ kind: 'reveal', title: 'Правильна відповідь', text: revealText(module, question), explanation: question.explanation?.trim() || undefined })
   }
 
   const blockOthers = () => {

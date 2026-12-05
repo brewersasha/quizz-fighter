@@ -14,7 +14,7 @@ export type PhoneScreen =
   | { kind: 'bet'; qid: string; prompt: string; secret: boolean }
   | { kind: 'draw'; qid: string; drawerId: string; prompt: string }
   | { kind: 'buzz'; qid: string; prompt: string }
-  | { kind: 'reveal'; title: string; text?: string }
+  | { kind: 'reveal'; title: string; text?: string; explanation?: string }
 
 /** Per-team part of a screen; the server sends each phone only its own team's slice. */
 export type TeamPrivate = {

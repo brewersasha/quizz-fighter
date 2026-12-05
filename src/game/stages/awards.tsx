@@ -37,7 +37,7 @@ export function MusicBody(props: StageProps) {
         onPlay={(index) => update((current) => ({ ...current, step: Math.max(current.step ?? -1, index) }))}
       />
       {state.revealed ? (
-        <AnswerReveal text={question.answer} />
+        <AnswerReveal text={question.answer} explanation={question.explanation} />
       ) : (
         <ValueBadge value={currentValue(props)} note={step < 0 ? 'за перший фрагмент' : `фрагмент ${step + 1}`} />
       )}
@@ -62,7 +62,7 @@ export function VideoBody(props: StageProps) {
         onPlay={(index) => update((current) => ({ ...current, step: Math.max(current.step ?? -1, index) }))}
       />
       {state.revealed ? (
-        <AnswerReveal text={question.answer} />
+        <AnswerReveal text={question.answer} explanation={question.explanation} />
       ) : (
         <ValueBadge value={currentValue(props)} note={step < 0 ? 'за перший фрагмент' : `фрагмент ${step + 1}`} />
       )}
@@ -90,7 +90,7 @@ export function CluesBody(props: StageProps) {
         })}
       </ol>
       {state.revealed ? (
-        <AnswerReveal text={question.answer} />
+        <AnswerReveal text={question.answer} explanation={question.explanation} />
       ) : (
         <ValueBadge value={currentValue(props)} note={`опис ${step + 1} з ${stepCount(module, question)}`} />
       )}
@@ -116,7 +116,7 @@ export function PixelBody(props: StageProps) {
         />
       </div>
       {state.revealed ? (
-        <AnswerReveal text={question.answer} />
+        <AnswerReveal text={question.answer} explanation={question.explanation} />
       ) : (
         <ValueBadge value={currentValue(props)} note={`крок ${step + 1} з ${steps}`} />
       )}

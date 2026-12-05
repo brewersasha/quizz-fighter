@@ -283,6 +283,7 @@ function ScreenView({ view, send }: { view: View; send: Send }) {
         <div className="ph-center">
           <span className="ph-kicker">{screen.title}</span>
           <h2 className="ph-answer">{screen.text}</h2>
+          {screen.explanation ? <p className="ph-explanation">{screen.explanation}</p> : null}
           {delta ? <div className={delta > 0 ? 'ph-delta is-plus' : 'ph-delta is-minus'}>{formatSigned(delta)}</div> : null}
         </div>
       )

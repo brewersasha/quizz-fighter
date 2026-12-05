@@ -137,6 +137,9 @@ export function QuestionCard({
         })}
         {options.length === 0 ? <li className="option-tile is-placeholder">Додайте варіанти відповідей</li> : null}
       </ol>
+      {revealed && question.explanation?.trim() ? (
+        <p className="answer-explanation">{question.explanation.trim()}</p>
+      ) : null}
     </article>
   )
 }

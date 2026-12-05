@@ -40,6 +40,9 @@ export function HeadlineBody(props: StageProps) {
           note={`за вгадане слово · підказок ${hints} з ${words.length} (−${formatNumber(module.settings.hintPenalty)} за кожну) · клік на літеру відкриває слово`}
         />
       )}
+      {state.revealed && question.explanation?.trim() ? (
+        <p className="answer-explanation">{question.explanation.trim()}</p>
+      ) : null}
     </div>
   )
 }

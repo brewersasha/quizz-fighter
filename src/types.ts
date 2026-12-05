@@ -59,6 +59,8 @@ export type Question = {
   correctIndex: number
   /** Free-text answer: track name, picture answer, the truth, a headline. */
   answer: string
+  /** Optional fact or explanation shown with the revealed answer. */
+  explanation?: string
   /** Optional illustration shown with the question (mechanics whose own media isn't a picture). */
   image?: string
   /** clues: bad descriptions, opened one by one — worst first. */

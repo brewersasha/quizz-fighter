@@ -2158,3 +2158,25 @@ button.brand {
   margin: 6px 0 0;
   padding-left: 18px;
 }
+
+.answer-reveal {
+  flex-direction: column;
+  gap: 6px;
+}
+
+.answer-reveal-main {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+
+.answer-explanation {
+  max-width: 760px;
+  margin: 0;
+  color: var(--text-2);
+  font-size: clamp(0.88rem, 1.5vw, 1.12rem);
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: center;
+}

@@ -53,7 +53,7 @@ export function ClosestBody({ module, question, state, update, teams }: StagePro
   return (
     <div className="stage-stack">
       <StagePrompt text={question.prompt} />
-      <AnswerReveal text={`${format(answer)}${unit}`} />
+      <AnswerReveal text={`${format(answer)}${unit}`} explanation={question.explanation} />
       <div className="number-line" aria-hidden="true">
         <span className="number-line-axis" />
         <span className="number-line-answer" style={{ left: `${at(answer)}%` }}>
@@ -119,7 +119,7 @@ export function DrawBody({ question, state, turnTeam }: StageProps) {
         )}
       </div>
       {state.revealed ? (
-        <AnswerReveal text={question.answer} />
+        <AnswerReveal text={question.answer} explanation={question.explanation} />
       ) : (
         <div className="draw-host-row">
           <button
@@ -149,7 +149,7 @@ export function BlitzBody(props: StageProps) {
   return (
     <div className="stage-stack">
       <StagePrompt kicker="Хто перший — той відповідає" text={question.prompt} />
-      {state.revealed ? <AnswerReveal text={question.answer} /> : null}
+      {state.revealed ? <AnswerReveal text={question.answer} explanation={question.explanation} /> : null}
       <ol className="buzz-queue">
         {buzzes.map((buzz, index) => {
           const team = teams.find((item) => item.id === buzz.teamId)

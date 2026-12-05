@@ -590,6 +590,20 @@ export function QuestionEditor({
           <Icon name="check" size={14} /> Готово до гри · зміни збережено
         </p>
       )}
+
+      <div className="field">
+        <label htmlFor="question-explanation" className="field-label">
+          Пояснення до правильної відповіді <span className="field-hint">необов’язково</span>
+        </label>
+        <textarea
+          id="question-explanation"
+          className="prompt-input"
+          rows={3}
+          value={question.explanation ?? ''}
+          placeholder="Короткий цікавий факт або чому це правильна відповідь"
+          onChange={(event) => onChange({ explanation: event.target.value })}
+        />
+      </div>
     </div>
   )
 }
