@@ -1,5 +1,5 @@
 import { playableOptions } from '../data'
-import { MECHANICS, WRITTEN_ANSWER_MECHANICS, answerMatches, maxBet, parseNumber } from '../mechanics'
+import { MECHANICS, WRITTEN_ANSWER_MECHANICS, answerMatches, maxBet, parseNumber, stepCount, stepValue } from '../mechanics'
 import type { GameModule, Question, QuestionState, Team } from '../types'
 import type { HostSync, PhoneScreen, Submission, TeamPrivate } from './protocol'
 import { formatNumber } from '../format'
@@ -102,6 +102,11 @@ export function phoneSync(ctx: PhoneContext | null, teams: Team[]): HostSync {
       if (state.phase === 'answers') return collected()
       if (module.answerMode === 'sequential') blockOthers()
       echo(state.texts)
+      if (module.mechanic === 'clues' || module.mechanic === 'pixel') {
+        for (const team of teams) {
+          if (state.texts?.[team.id] !== undefined) byTeam[team.id] = { ...byTeam[team.id], locked: true }
+        }
+      }
       return result({ kind: 'text', qid: question.id, prompt: question.prompt || 'Ваша відповідь', placeholder: 'Ваша відповідь' })
 
     case 'draw': {
@@ -147,19 +152,24 @@ export function applySubmission(
       if (!WRITTEN_ANSWER_MECHANICS.includes(module.mechanic) || state.phase === 'answers') return state
       if (module.mechanic === 'draw' && ctx.drawer?.id === teamId) return state
       if (module.mechanic !== 'draw' && module.answerMode === 'sequential' && ctx.turnTeam && ctx.turnTeam.id !== teamId) return state
+      if (!text.trim()) return state
+      if ((module.mechanic === 'clues' || module.mechanic === 'pixel') && state.texts?.[teamId] !== undefined) return state
 
       const alreadyCorrect = module.mechanic === 'clues' && state.clueCorrect?.includes(teamId)
       if (alreadyCorrect) return state
 
       const exactMatch = module.mechanic === 'clues' && answerMatches(text, question.answer)
-      const textSteps = module.mechanic === 'clues'
-        ? { ...state.textSteps, [teamId]: state.step ?? 0 }
-        : { ...state.textSteps, [teamId]: state.step ?? 0 }
+      const submittedStep = state.step ?? 0
+      const textSteps = { ...state.textSteps, [teamId]: submittedStep }
+      const textPoints = module.mechanic === 'clues' || module.mechanic === 'pixel'
+        ? { ...state.textPoints, [teamId]: stepValue(question.points, submittedStep, stepCount(module, question)) }
+        : state.textPoints
 
       return {
         ...state,
         texts: { ...state.texts, [teamId]: text },
         textSteps,
+        textPoints,
         clueCorrect: exactMatch
           ? [...new Set([...(state.clueCorrect ?? []), teamId])]
           : state.clueCorrect,

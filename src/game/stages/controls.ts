@@ -18,11 +18,12 @@ export function currentValue({ module, question, state }: StageProps) {
 }
 
 function awardChip(props: StageProps): StageControls['chip'] {
-  const valueForTeam = (team: Team) =>
-    props.module.mechanic === 'clues'
-      ? stepValue(props.question.points, props.state.textSteps?.[team.id] ?? 0, stepCount(props.module, props.question))
-      : currentValue(props)
-  const value = currentValue(props)
+  const valueForTeam = (team: Team) => {
+    if (props.module.mechanic !== 'clues' && props.module.mechanic !== 'pixel') return currentValue(props)
+    const submittedStep = props.state.textSteps?.[team.id]
+    if (submittedStep === undefined) return currentValue(props)
+    return props.state.textPoints?.[team.id] ?? stepValue(props.question.points, submittedStep, stepCount(props.module, props.question))
+  }
   return {
     label: (team) => `+${formatNumber(valueForTeam(team))}`,
     active: (team) => team.id in (props.state.awards ?? {}),
@@ -30,11 +31,7 @@ function awardChip(props: StageProps): StageControls['chip'] {
       props.update((state) => {
         const awards = { ...state.awards }
         if (team.id in awards) delete awards[team.id]
-        else {
-          awards[team.id] = props.module.mechanic === 'clues'
-            ? stepValue(props.question.points, state.textSteps?.[team.id] ?? 0, stepCount(props.module, props.question))
-            : value
-        }
+        else awards[team.id] = valueForTeam(team)
         return { ...state, awards }
       }),
   }
@@ -99,9 +96,12 @@ const revealWritten = (props: StageProps, label = 'Показати відпов
       const draw = props.module.mechanic === 'draw'
       for (const [teamId, text] of Object.entries(state.texts ?? {})) {
         if (teamId in awards || (draw && teamId === props.turnTeam?.id) || !answerMatches(text, props.question.answer)) continue
+        const submittedStep = state.textSteps?.[teamId] ?? state.step ?? 0
         awards[teamId] = draw
           ? props.question.points
-          : stepValue(props.question.points, state.textSteps?.[teamId] ?? state.step ?? 0, stepCount(props.module, props.question))
+          : (props.module.mechanic === 'clues' || props.module.mechanic === 'pixel')
+            ? state.textPoints?.[teamId] ?? stepValue(props.question.points, submittedStep, stepCount(props.module, props.question))
+            : stepValue(props.question.points, submittedStep, stepCount(props.module, props.question))
       }
       const anyGuess = Object.keys(awards).length > 0
       return { ...state, revealed: true, awards, drawerId: draw && anyGuess ? props.turnTeam?.id : state.drawerId }

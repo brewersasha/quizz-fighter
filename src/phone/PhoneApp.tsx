@@ -121,6 +121,7 @@ function TextScreen({
   unit,
   onSend,
   secret,
+  locked = false,
 }: {
   prompt: string
   placeholder: string
@@ -129,6 +130,7 @@ function TextScreen({
   unit?: string
   onSend: (value: string) => void
   secret?: boolean
+  locked?: boolean
 }) {
   const [value, setValue] = useState('')
   return (
@@ -136,7 +138,7 @@ function TextScreen({
       className="ph-stack"
       onSubmit={(event) => {
         event.preventDefault()
-        if (value.trim()) onSend(value.trim())
+        if (!locked && value.trim()) onSend(value.trim())
       }}
     >
       <p className="ph-prompt">{prompt}</p>
@@ -144,6 +146,7 @@ function TextScreen({
         <input
           className={secret ? 'ph-input is-secret' : 'ph-input'}
           value={value}
+          disabled={locked}
           inputMode={inputMode}
           autoComplete="off"
           placeholder={placeholder}
@@ -151,11 +154,13 @@ function TextScreen({
         />
         {unit ? <span className="ph-unit">{unit}</span> : null}
       </div>
-      <button type="submit" className="ph-btn" disabled={!value.trim()}>
+      <button type="submit" className="ph-btn" disabled={locked || !value.trim()}>
         Надіслати
       </button>
       {mine?.value !== undefined ? (
-        <p className="ph-accepted">✓ Отримано: «{secret ? '•••' : mine.value}»{unit ? ` ${unit}` : ''}</p>
+        <p className="ph-accepted">
+          ✓ Отримано: «{secret ? '•••' : mine.value}»{unit ? ` ${unit}` : ''}{locked ? ' · відповідь зафіксована, змінити не можна' : ''}
+        </p>
       ) : null}
     </form>
   )
@@ -297,6 +302,7 @@ function ScreenView({ view, send }: { view: View; send: Send }) {
           prompt={screen.prompt}
           placeholder={screen.placeholder}
           mine={mine}
+          locked={mine?.locked}
           onSend={(value) => submit(screen.qid)({ kind: 'text', value })}
         />
       )

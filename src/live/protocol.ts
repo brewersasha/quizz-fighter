@@ -20,6 +20,8 @@ export type PhoneScreen =
 export type TeamPrivate = {
   /** What the host has recorded for this team, echoed back so the phone shows the accepted answer. */
   value?: string
+  /** The answer is locked and cannot be changed (pixel and bad-description mechanics). */
+  locked?: boolean
   maxBet?: number
   /** Drawing word, only for the drawer. */
   word?: string
