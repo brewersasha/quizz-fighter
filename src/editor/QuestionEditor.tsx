@@ -1,4 +1,5 @@
 import type { CSSProperties } from 'react'
+import { Dropdown, MenuItem } from '../components/Dropdown'
 import { Icon } from '../components/Icon'
 import { IconButton, Segmented } from '../components/ui'
 import { MAX_OPTIONS, MIN_OPTIONS, OPTION_COLORS, POINT_PRESETS, TIME_PRESETS, optionLetter } from '../data'
@@ -517,6 +518,8 @@ export function QuestionEditor({
   onDuplicate,
   onDelete,
   onMove,
+  transferTargets,
+  onTransfer,
 }: {
   module: GameModule
   modules: GameModule[]
@@ -526,6 +529,8 @@ export function QuestionEditor({
   onDuplicate: () => void
   onDelete: () => void
   onMove: (direction: -1 | 1) => void
+  transferTargets: { scenarioId: string; moduleId?: string; label: string }[]
+  onTransfer: (scenarioId: string, moduleId?: string) => void
 }) {
   const issues = questionIssues(module.mechanic, question)
 
@@ -545,6 +550,26 @@ export function QuestionEditor({
         </label>
 
         <div className="toolbar-actions">
+          {transferTargets.length ? (
+            <Dropdown ariaLabel="Перенести питання до іншої гри" label={<Icon name="shuffle" size={16} />} align="right">
+              {(close) => (
+                <>
+                  <div className="menu-label">Перенести питання до гри та сумісного модуля</div>
+                  {transferTargets.map((target) => (
+                    <MenuItem
+                      key={`${target.scenarioId}:${target.moduleId ?? 'new'}`}
+                      icon="shuffle"
+                      label={target.label}
+                      onClick={() => {
+                        onTransfer(target.scenarioId, target.moduleId)
+                        close()
+                      }}
+                    />
+                  ))}
+                </>
+              )}
+            </Dropdown>
+          ) : null}
           <IconButton icon="up" label="Перемістити вище" onClick={() => onMove(-1)} />
           <IconButton icon="down" label="Перемістити нижче" onClick={() => onMove(1)} />
           <IconButton icon="copy" label="Дублювати" onClick={onDuplicate} />

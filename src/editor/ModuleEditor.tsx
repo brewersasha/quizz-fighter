@@ -1,10 +1,11 @@
 import type { CSSProperties } from 'react'
 import { DegradedImage } from '../components/DegradedImage'
 import { Icon } from '../components/Icon'
+import { Dropdown, MenuItem } from '../components/Dropdown'
 import { ColorSwatches, IconButton, Segmented, Stepper } from '../components/ui'
 import { PALETTE } from '../data'
 import { MECHANICS, MECHANIC_ORDER, ONE_TEAM_MECHANICS, REVEAL_METHODS, SAMPLE_IMAGE, stepValue } from '../mechanics'
-import type { AnswerMode, GameModule, MechanicId, ModuleSettings } from '../types'
+import type { AnswerMode, GameModule, MechanicId, ModuleSettings, Scenario } from '../types'
 import { formatNumber } from '../format'
 
 function NumberField({
@@ -311,6 +312,8 @@ export function ModuleEditor({
   onDuplicate,
   onDelete,
   onMove,
+  destinationScenarios,
+  onTransfer,
 }: {
   module: GameModule
   /** A picture from this module's questions, used for the reveal-method thumbnails. */
@@ -322,6 +325,8 @@ export function ModuleEditor({
   onDuplicate: () => void
   onDelete: () => void
   onMove: (direction: -1 | 1) => void
+  destinationScenarios: Scenario[]
+  onTransfer: (scenarioId: string) => void
 }) {
   const meta = MECHANICS[module.mechanic]
 
@@ -342,6 +347,30 @@ export function ModuleEditor({
           />
         </div>
         <div className="toolbar-actions">
+          {destinationScenarios.length ? (
+            <Dropdown
+              ariaLabel="Перенести модуль до іншої гри"
+              label={<Icon name="shuffle" size={16} />}
+              align="right"
+            >
+              {(close) => (
+                <>
+                  <div className="menu-label">Перенести модуль разом із питаннями до гри</div>
+                  {destinationScenarios.map((scenario) => (
+                    <MenuItem
+                      key={scenario.id}
+                      icon="shuffle"
+                      label={scenario.name || 'Без назви'}
+                      onClick={() => {
+                        onTransfer(scenario.id)
+                        close()
+                      }}
+                    />
+                  ))}
+                </>
+              )}
+            </Dropdown>
+          ) : null}
           <IconButton icon="up" label="Перемістити модуль вище" onClick={() => onMove(-1)} />
           <IconButton icon="down" label="Перемістити модуль нижче" onClick={() => onMove(1)} />
           <IconButton icon="copy" label="Дублювати модуль" onClick={onDuplicate} />

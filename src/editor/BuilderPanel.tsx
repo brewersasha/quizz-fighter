@@ -152,6 +152,30 @@ export function BuilderPanel({
     onSelect({ kind: 'module', id: copy.id })
   }
 
+  const transferModule = (source: GameModule, targetScenarioId: string) => {
+    const target = project.scenarios.find((item) => item.id === targetScenarioId)
+    if (!target) return
+    const snapshot = project
+    setProject((current) => {
+      const modules = current.modules.filter((item) => item.id !== source.id)
+      const lastTargetIndex = modules.reduce((last, item, index) => (item.scenarioId === targetScenarioId ? index : last), -1)
+      modules.splice(lastTargetIndex + 1, 0, { ...source, scenarioId: targetScenarioId })
+      return { ...current, modules }
+    })
+    onScenarioChange(targetScenarioId)
+    onSelect(selection)
+    notify({
+      message: `Модуль «${source.name}» перенесено до гри «${target.name}»`,
+      tone: 'success',
+      actionLabel: 'Скасувати',
+      onAction: () => {
+        setProject(() => snapshot)
+        onScenarioChange(source.scenarioId)
+        onSelect(selection)
+      },
+    })
+  }
+
   const deleteModule = (module: GameModule) => {
     const snapshot = project
     const count = questionsOf(module.id).length
@@ -199,6 +223,40 @@ export function BuilderPanel({
     })
     onSelect({ kind: 'question', id: copy.id })
     notify({ message: 'Питання продубльовано', tone: 'success' })
+  }
+
+  const transferQuestion = (source: Question, targetScenarioId: string, targetModuleId?: string) => {
+    const targetScenario = project.scenarios.find((item) => item.id === targetScenarioId)
+    if (!targetScenario) return
+    const sourceModule = project.modules.find((item) => item.id === source.moduleId)
+    if (!sourceModule) return
+    const existingTarget = targetModuleId
+      ? project.modules.find((item) => item.id === targetModuleId && item.scenarioId === targetScenarioId && item.mechanic === sourceModule.mechanic)
+      : undefined
+    const createdModule = existingTarget
+      ? undefined
+      : newModule(targetScenarioId, sourceModule.mechanic, project.modules.filter((item) => item.scenarioId === targetScenarioId).length)
+    const destinationModuleId = existingTarget?.id ?? createdModule!.id
+    const snapshot = project
+    setProject((current) => {
+      const modules = createdModule ? [...current.modules, createdModule] : current.modules
+      const questions = current.questions.filter((item) => item.id !== source.id)
+      const lastTargetIndex = questions.reduce((last, item, index) => (item.moduleId === destinationModuleId ? index : last), -1)
+      questions.splice(lastTargetIndex + 1, 0, { ...source, moduleId: destinationModuleId })
+      return { ...current, modules, questions }
+    })
+    onScenarioChange(targetScenarioId)
+    onSelect({ kind: 'question', id: source.id })
+    notify({
+      message: `Питання перенесено до гри «${targetScenario.name}»${createdModule ? ` у новий модуль «${createdModule.name}»` : ''}`,
+      tone: 'success',
+      actionLabel: 'Скасувати',
+      onAction: () => {
+        setProject(() => snapshot)
+        onScenarioChange(sourceModule.scenarioId)
+        onSelect({ kind: 'question', id: source.id })
+      },
+    })
   }
 
   const deleteQuestion = (source: Question) => {
@@ -273,6 +331,8 @@ export function BuilderPanel({
             onDuplicate={() => duplicateModule(workspaceModule)}
             onDelete={() => deleteModule(workspaceModule)}
             onMove={(direction) => moveModule(workspaceModule.id, direction)}
+            destinationScenarios={project.scenarios.filter((item) => item.id !== scenario.id)}
+            onTransfer={(targetScenarioId) => transferModule(workspaceModule, targetScenarioId)}
           />
 
           <section className="ws-questions" aria-label="Питання модуля">
@@ -317,6 +377,24 @@ export function BuilderPanel({
                 onDuplicate={() => duplicateQuestion(activeQuestion)}
                 onDelete={() => deleteQuestion(activeQuestion)}
                 onMove={(direction) => moveQuestion(activeQuestion.id, direction)}
+                transferTargets={project.scenarios
+                  .filter((item) => item.id !== scenario.id)
+                  .flatMap((targetScenario) => {
+                    const compatible = project.modules.filter(
+                      (item) => item.scenarioId === targetScenario.id && item.mechanic === workspaceModule.mechanic,
+                    )
+                    return compatible.length
+                      ? compatible.map((item) => ({
+                          scenarioId: targetScenario.id,
+                          moduleId: item.id,
+                          label: `${targetScenario.name} · ${item.name}`,
+                        }))
+                      : [{
+                          scenarioId: targetScenario.id,
+                          label: `${targetScenario.name} · створити модуль «${MECHANICS[workspaceModule.mechanic].name}»`,
+                        }]
+                  })}
+                onTransfer={(targetScenarioId, targetModuleId) => transferQuestion(activeQuestion, targetScenarioId, targetModuleId)}
               />
             ) : (
               <button type="button" className="ws-empty" onClick={() => addQuestion(workspaceModule)}>
