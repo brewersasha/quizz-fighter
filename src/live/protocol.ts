@@ -11,6 +11,7 @@ export type PhoneScreen =
   | { kind: 'options'; qid: string; prompt: string; options: string[] }
   | { kind: 'text'; qid: string; prompt: string; placeholder: string }
   | { kind: 'number'; qid: string; prompt: string; unit: string }
+  | { kind: 'list'; qid: string; prompt: string; placeholder: string }
   | { kind: 'bet'; qid: string; prompt: string; secret: boolean }
   | { kind: 'draw'; qid: string; drawerId: string; prompt: string }
   | { kind: 'buzz'; qid: string; prompt: string }

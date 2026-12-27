@@ -112,6 +112,15 @@ export const MECHANICS: Record<MechanicId, MechanicMeta> = {
     usesAwards: false,
     usesPoints: true,
   },
+  list: {
+    emoji: '🧠',
+    name: 'Назви якомога більше',
+    short: 'Зберіть найбільше правильних відповідей за час',
+    rules: 'За обмежений час назвіть якомога більше відповідей на тему. Кожна унікальна правильна відповідь приносить бали.',
+    available: true,
+    usesAwards: false,
+    usesPoints: true,
+  },
   topics: {
     emoji: '🗂',
     name: 'Вибір тем',
@@ -136,6 +145,7 @@ export const PHONE_SUPPORT: Record<MechanicId, 'none' | 'optional' | 'required'>
   closest: 'optional',
   draw: 'required',
   blitz: 'required',
+  list: 'optional',
   topics: 'none',
 }
 
@@ -151,6 +161,7 @@ export const MECHANIC_ORDER: MechanicId[] = [
   'closest',
   'draw',
   'blitz',
+  'list',
   'topics',
 ]
 
@@ -184,6 +195,33 @@ export const DEFAULT_SETTINGS: ModuleSettings = {
 }
 
 export const normalize = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ')
+
+/** Exact, case- and punctuation-insensitive matching for list answers. */
+export function normalizeListAnswer(text: string) {
+  return text
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .toLocaleLowerCase()
+    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .trim()
+    .replace(/\s+/g, ' ')
+}
+
+/** Unique submitted entries in team order; used for host adjudication and scoring. */
+export function listEntries(texts: Record<string, string> | undefined, teamIds: string[]) {
+  return teamIds.flatMap((teamId) => {
+    const seen = new Set<string>()
+    return (texts?.[teamId] ?? '')
+      .split(/[\n;]+/)
+      .flatMap((raw) => {
+        const answer = raw.trim().replace(/^(?:[-*•]\s*|\d+[.)]\s*)/, '')
+        const key = normalizeListAnswer(answer)
+        if (!key || seen.has(key)) return []
+        seen.add(key)
+        return [{ id: `${teamId}::${key}`, teamId, answer }]
+      })
+  })
+}
 
 /** Steps a host can reveal before the answer (music fragments, picture stages). */
 /** The bad descriptions that actually have text. */
@@ -247,6 +285,10 @@ export function questionIssues(mechanic: MechanicId, question: Question): string
     if (!question.prompt.trim()) issues.push('Немає тексту питання')
     if (!Number.isFinite(parseNumber(question.answer))) issues.push('Відповідь має бути числом')
   }
+  if (mechanic === 'list') {
+    if (!question.prompt.trim()) issues.push('Вкажіть тему або завдання')
+    if (!(question.acceptedAnswers ?? []).some((answer) => normalizeListAnswer(answer))) issues.push('Додайте хоча б одну правильну відповідь')
+  }
   if (mechanic === 'draw' && !question.answer.trim()) issues.push('Вкажіть слово, яке треба намалювати')
   if (mechanic === 'blitz') {
     if (!question.prompt.trim()) issues.push('Немає тексту питання')
@@ -277,6 +319,7 @@ export function questionDeltas(
     case 'video':
     case 'clues':
     case 'pixel':
+    case 'list':
       for (const [teamId, value] of Object.entries(state.awards ?? {})) sum(deltas, teamId, value)
       break
 

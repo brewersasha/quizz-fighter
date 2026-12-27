@@ -69,6 +69,18 @@ export function QuestionPreview({ module, question }: { module: GameModule; ques
         )
       }
 
+      case 'list':
+        return (
+          <>
+            <Prompt text={question.prompt} fallback="Назвіть якомога більше відповідей" />
+            <p className="field-hint">Відповіді вводять з телефона, кожну — з нового рядка.</p>
+            <Answer text={(question.acceptedAnswers ?? []).filter((answer) => answer.trim()).join(' · ')} />
+            <p className="field-hint">
+              {formatNumber(question.points)} балів за кожну правильну відповідь · {question.timeLimit ? `${question.timeLimit} с` : 'без обмеження часу'}
+            </p>
+          </>
+        )
+
       case 'pixel':
         return (
           <>
@@ -154,7 +166,9 @@ export function QuestionPreview({ module, question }: { module: GameModule; ques
         <span className="round-chip" style={{ '--chip': module.color } as CSSProperties}>
           {MECHANICS[module.mechanic].emoji} {module.name}
         </span>
-        {MECHANICS[module.mechanic].usesPoints ? <span className="muted">до {formatNumber(question.points)} балів</span> : null}
+        {MECHANICS[module.mechanic].usesPoints ? (
+          <span className="muted">{module.mechanic === 'list' ? `${formatNumber(question.points)} за відповідь` : `до ${formatNumber(question.points)} балів`}</span>
+        ) : null}
       </div>
       {ILLUSTRATED_MECHANICS.includes(module.mechanic) && question.image ? (
         <div className="media-frame question-illustration">

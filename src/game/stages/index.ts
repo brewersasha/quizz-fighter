@@ -7,11 +7,12 @@ import {
   classicControls,
   cluesControls,
   headlineControls,
+  listControls,
   musicControls,
   pixelControls,
   wagerControls,
 } from './controls'
-import { BlitzBody, ClosestBody, DrawBody } from './extra'
+import { BlitzBody, ClosestBody, DrawBody, ListBody } from './extra'
 import { HeadlineBody } from './headline'
 import type { StageDef } from './types'
 import { WagerBody } from './wager'
@@ -28,6 +29,7 @@ export const STAGES: Record<MechanicId, StageDef> = {
   closest: { Body: ClosestBody, controls: closestControls },
   draw: { Body: DrawBody, controls: drawControls },
   blitz: { Body: BlitzBody, controls: blitzControls },
+  list: { Body: ListBody, controls: listControls },
   topics: { Body: ClassicBody, controls: classicControls },
 }
 

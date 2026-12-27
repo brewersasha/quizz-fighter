@@ -166,6 +166,46 @@ function TextScreen({
   )
 }
 
+function ListAnswerScreen({
+  prompt,
+  placeholder,
+  mine,
+  onSend,
+}: {
+  prompt: string
+  placeholder: string
+  mine: TeamPrivate | null
+  onSend: (value: string) => void
+}) {
+  const [value, setValue] = useState(mine?.value ?? '')
+  const locked = Boolean(mine?.locked)
+  return (
+    <form
+      className="ph-stack"
+      onSubmit={(event) => {
+        event.preventDefault()
+        if (!locked && value.trim()) onSend(value.trim())
+      }}
+    >
+      <p className="ph-prompt">{prompt}</p>
+      <p className="ph-muted">Кожну відповідь введіть з нового рядка.</p>
+      <textarea
+        className="ph-input ph-list-input"
+        value={locked ? mine?.value ?? value : value}
+        rows={8}
+        maxLength={3000}
+        disabled={locked}
+        placeholder={placeholder}
+        onChange={(event) => setValue(event.target.value)}
+      />
+      <button type="submit" className="ph-btn" disabled={locked || !value.trim()}>
+        Надіслати список
+      </button>
+      {locked ? <p className="ph-accepted">✓ Список отримано — змінити його не можна</p> : null}
+    </form>
+  )
+}
+
 function DrawPad({ word, submit }: { word: string; submit: (s: Submission) => void }) {
   const canvasRef = useRef<HTMLCanvasElement>(null)
   const [color, setColor] = useState('#111111')
@@ -303,6 +343,16 @@ function ScreenView({ view, send }: { view: View; send: Send }) {
           placeholder={screen.placeholder}
           mine={mine}
           locked={mine?.locked}
+          onSend={(value) => submit(screen.qid)({ kind: 'text', value })}
+        />
+      )
+    case 'list':
+      return (
+        <ListAnswerScreen
+          key={screen.qid}
+          prompt={screen.prompt}
+          placeholder={screen.placeholder}
+          mine={mine}
           onSend={(value) => submit(screen.qid)({ kind: 'text', value })}
         />
       )

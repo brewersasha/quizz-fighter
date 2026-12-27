@@ -453,6 +453,36 @@ function MechanicFields({
       )
     }
 
+    case 'list':
+      return (
+        <>
+          <PromptField
+            question={question}
+            onChange={onChange}
+            label="Тема або завдання"
+            placeholder="Назвіть якомога більше столиць Європи"
+          />
+          <div className="field">
+            <label htmlFor="question-accepted-answers" className="field-label">
+              Правильні відповіді <span className="field-hint">по одній у рядку</span>
+            </label>
+            <textarea
+              id="question-accepted-answers"
+              className="prompt-input"
+              rows={7}
+              value={(question.acceptedAnswers ?? []).join('\n')}
+              placeholder={'Київ\nПрага\nВаршава\n…'}
+              onChange={(event) => onChange({ acceptedAnswers: event.target.value.split('\n') })}
+            />
+            <span className="field-hint">Регістр і розділові знаки не враховуються. Дублікати в одній відповіді команди рахуються один раз.</span>
+          </div>
+          <div className="field-grid">
+            <PointsField question={question} onChange={onChange} label="Бали за кожну правильну відповідь" />
+            <TimeField question={question} onChange={onChange} />
+          </div>
+        </>
+      )
+
     case 'draw':
       return (
         <>

@@ -12,6 +12,7 @@ export type MechanicId =
   | 'closest'
   | 'draw'
   | 'blitz'
+  | 'list'
   | 'topics'
 export type RevealMethod = 'pixelate' | 'blur' | 'tiles' | 'zoom' | 'spotlight' | 'puzzle' | 'sketch'
 
@@ -65,6 +66,8 @@ export type Question = {
   image?: string
   /** clues: bad descriptions, opened one by one — worst first. */
   clues?: string[]
+  /** list: valid answers, one per line; each distinct match earns points. */
+  acceptedAnswers?: string[]
   /** music: a video played with the answer (e.g. the full ad); empty = the track's own YouTube video. */
   revealUrl?: string
   /** music: where fragments start, seconds. */
@@ -113,6 +116,9 @@ export type QuestionState = {
   textSteps?: Record<string, number>
   /** pixel, clues: points locked in when each team's first written answer arrived. */
   textPoints?: Record<string, number>
+  /** list: host's sequential review cursor and per-answer verdicts. */
+  listCursor?: number
+  listVerdicts?: Record<string, boolean>
   /** clues: teams whose submitted answer matched automatically at the hint stage. */
   clueCorrect?: string[]
   /** headline: words the host opened during the round (each is a hint and costs points). */

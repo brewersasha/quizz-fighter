@@ -1,12 +1,116 @@
 import { useState, type CSSProperties } from 'react'
 import { Icon } from '../../components/Icon'
-import { closestWinners, parseNumber } from '../../mechanics'
+import { closestWinners, listEntries, parseNumber } from '../../mechanics'
 import { judgeBuzz } from './controls'
 import { AnswerReveal, StagePrompt, TeamRows } from './shared'
 import type { StageProps } from './types'
 import { formatNumber } from '../../format'
 
 const format = formatNumber
+
+// ---------- 🧠 Назви якомога більше
+
+export function ListBody({ question, state, update, teams }: StageProps) {
+  const accepted = (question.acceptedAnswers ?? []).filter((answer) => answer.trim())
+  const entries = listEntries(state.texts, teams.map((team) => team.id))
+
+  if (!state.revealed) {
+    if (state.phase === 'answers') {
+      const cursor = state.listCursor ?? 0
+      const current = entries[cursor]
+      const team = current ? teams.find((item) => item.id === current.teamId) : undefined
+      if (!current || !team) {
+        return <div className="stage-stack"><StagePrompt text={question.prompt} /><p className="muted center">Немає відповідей для перевірки.</p></div>
+      }
+
+      const judge = (counted: boolean) =>
+        update((previous) => {
+          const reviewCursor = previous.listCursor ?? 0
+          const entry = listEntries(previous.texts, teams.map((item) => item.id))[reviewCursor]
+          if (!entry || entry.id !== current.id || entry.id in (previous.listVerdicts ?? {})) return previous
+          const awards = { ...previous.awards }
+          if (counted) awards[entry.teamId] = (awards[entry.teamId] ?? 0) + question.points
+          const nextCursor = reviewCursor + 1
+          return {
+            ...previous,
+            awards,
+            listCursor: nextCursor,
+            listVerdicts: { ...previous.listVerdicts, [entry.id]: counted },
+            revealed: nextCursor >= listEntries(previous.texts, teams.map((item) => item.id)).length,
+          }
+        })
+
+      return (
+        <div className="stage-stack list-review">
+          <StagePrompt kicker={`Відповідь ${cursor + 1} з ${entries.length} · ${team.name}`} text={question.prompt} />
+          <article className="list-review-answer" style={{ '--team': team.color } as CSSProperties}>
+            <span className="muted">Варіант від команди</span>
+            <strong>{current.answer}</strong>
+          </article>
+          <p className="field-hint center">Вирішіть, чи зарахувати слово. За зараховану відповідь команда отримає {format(question.points)} балів.</p>
+          <div className="list-review-actions">
+            <button type="button" className="btn btn-success btn-lg" onClick={() => judge(true)}>Зарахувати · +{format(question.points)}</button>
+            <button type="button" className="btn btn-secondary btn-lg" onClick={() => judge(false)}>Не зараховувати</button>
+          </div>
+        </div>
+      )
+    }
+
+    return (
+      <div className="stage-stack">
+        <StagePrompt kicker="Назвіть якомога більше за час" text={question.prompt} />
+        <TeamRows title="Відповіді команд · кожну з нового рядка" teams={teams} secret>
+          {(team, hidden) => (
+            <textarea
+              className="input list-host-input"
+              rows={2}
+              style={{ filter: hidden ? 'blur(7px)' : undefined }}
+              aria-label={`Відповіді команди ${team.name}`}
+              value={state.texts?.[team.id] ?? ''}
+              placeholder="Відповіді…"
+              onChange={(event) =>
+                update((current) => ({ ...current, texts: { ...current.texts, [team.id]: event.target.value.slice(0, 3000) } }))
+              }
+            />
+          )}
+        </TeamRows>
+        <p className="field-hint center">Кожна правильна унікальна відповідь дає {format(question.points)} балів.</p>
+      </div>
+    )
+  }
+
+  return (
+    <div className="stage-stack">
+      <StagePrompt text={question.prompt} />
+      <AnswerReveal text={`Правильні відповіді: ${accepted.join(' · ')}`} explanation={question.explanation} />
+      <div className="list-result-grid">
+        {teams.map((team) => {
+          const teamEntries = entries.filter((entry) => entry.teamId === team.id)
+          const points = state.awards?.[team.id] ?? 0
+          return (
+            <article key={team.id} className="list-result-card" style={{ '--team': team.color } as CSSProperties}>
+              <header>
+                <strong>{team.name}</strong>
+                <span>{points ? `+${format(points)}` : '0 балів'}</span>
+              </header>
+              {teamEntries.length ? (
+                <ul className="list-result-answers">
+                  {teamEntries.map((entry) => (
+                    <li key={entry.id} className={state.listVerdicts?.[entry.id] ? 'is-correct' : 'is-incorrect'}>
+                      {state.listVerdicts?.[entry.id] ? '✓' : '×'} {entry.answer}
+                    </li>
+                  ))}
+                </ul>
+              ) : (
+                <p className="muted">Немає відповідей</p>
+              )}
+            </article>
+          )
+        })}
+      </div>
+    </div>
+  )
+}
 
 // ---------- 🎯 Ближче за всіх
 

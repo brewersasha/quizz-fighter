@@ -28,6 +28,8 @@ function revealText(module: GameModule, question: Question) {
       const value = parseNumber(question.answer)
       return `${Number.isFinite(value) ? formatNumber(value) : question.answer} ${question.unit ?? ''}`.trim()
     }
+    case 'list':
+      return (question.acceptedAnswers ?? []).filter((answer) => answer.trim()).join(' · ')
     default:
       return question.answer
   }
@@ -109,6 +111,18 @@ export function phoneSync(ctx: PhoneContext | null, teams: Team[]): HostSync {
       }
       return result({ kind: 'text', qid: question.id, prompt: question.prompt || 'Ваша відповідь', placeholder: 'Ваша відповідь' })
 
+    case 'list':
+      if (state.phase === 'answers') {
+        echo(state.texts)
+        return result({ kind: 'lobby', title: 'Ведучий перевіряє відповіді', text: 'Слідкуйте за екраном гри 👀', emoji: meta.emoji })
+      }
+      if (module.answerMode === 'sequential') blockOthers()
+      echo(state.texts)
+      for (const team of teams) {
+        if (state.texts?.[team.id] !== undefined) byTeam[team.id] = { ...byTeam[team.id], locked: true }
+      }
+      return result({ kind: 'list', qid: question.id, prompt: question.prompt, placeholder: 'Одна відповідь на рядок' })
+
     case 'draw': {
       if (!ctx.drawer) break
       if (state.phase === 'answers') return collected()
@@ -148,11 +162,14 @@ export function applySubmission(
       return accepts ? { ...state, answers: { ...state.answers, [teamId]: submission.value } } : state
     }
     case 'text': {
-      const text = submission.value.slice(0, 120)
-      if (!WRITTEN_ANSWER_MECHANICS.includes(module.mechanic) || state.phase === 'answers') return state
+      const isList = module.mechanic === 'list'
+      const text = submission.value.slice(0, isList ? 3000 : 120)
+      if ((!WRITTEN_ANSWER_MECHANICS.includes(module.mechanic) && !isList) || state.phase === 'answers') return state
       if (module.mechanic === 'draw' && ctx.drawer?.id === teamId) return state
       if (module.mechanic !== 'draw' && module.answerMode === 'sequential' && ctx.turnTeam && ctx.turnTeam.id !== teamId) return state
       if (!text.trim()) return state
+      if (isList && state.texts?.[teamId] !== undefined) return state
+      if (isList) return { ...state, texts: { ...state.texts, [teamId]: text } }
       if ((module.mechanic === 'clues' || module.mechanic === 'pixel') && state.texts?.[teamId] !== undefined) return state
 
       const alreadyCorrect = module.mechanic === 'clues' && state.clueCorrect?.includes(teamId)

@@ -272,6 +272,14 @@
   -webkit-text-security: disc;
 }
 
+.ph-list-input {
+  min-height: 190px;
+  padding: 12px 14px;
+  font: inherit;
+  line-height: 1.45;
+  resize: vertical;
+}
+
 .ph-code {
   max-width: 220px;
   font-family: var(--font-display);

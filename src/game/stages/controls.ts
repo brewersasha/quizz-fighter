@@ -1,5 +1,5 @@
 import { playableOptions } from '../../data'
-import { answerMatches, stepCount, stepValue } from '../../mechanics'
+import { answerMatches, listEntries, stepCount, stepValue } from '../../mechanics'
 import type { QuestionState, Team } from '../../types'
 import type { StageControls, StageProps } from './types'
 import { formatNumber } from '../../format'
@@ -247,6 +247,26 @@ export const closestControls = (props: StageProps): StageControls => ({
   chip: null,
   timer: !props.state.revealed,
 })
+
+// ---------- list naming round
+
+export function listControls(props: StageProps): StageControls {
+  const startReview = () =>
+    props.update((state) => {
+      const entries = listEntries(state.texts, props.teams.map((team) => team.id))
+      return { ...state, phase: 'answers', listCursor: 0, revealed: entries.length === 0 }
+    })
+
+  return {
+    primary: props.state.revealed || props.state.phase === 'answers'
+      ? null
+      : { label: 'Завершити відповіді', icon: 'check', run: startReview },
+    chip: null,
+    timer: !props.state.revealed && props.state.phase !== 'answers',
+    timerLabel: 'Називайте!',
+    onTimerEnd: startReview,
+  }
+}
 
 // ---------- draw: guessers get the question's points, the drawing team a bonus
 
