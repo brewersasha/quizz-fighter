@@ -1888,7 +1888,8 @@ button.brand {
 
 .number-line-mark {
   position: absolute;
-  top: calc(18px - var(--lift) * 18px);
+  top: 66px;
+  z-index: 1;
   display: grid;
   place-items: center;
   width: 32px;
@@ -1912,7 +1913,7 @@ button.brand {
   border: 1px solid var(--border-strong);
   border-radius: 999px;
   background: var(--surface-2);
-  color: var(--text);
+  color: var(--team);
   font-size: 0.75rem;
   font-weight: 800;
   line-height: 1.2;

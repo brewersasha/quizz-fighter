@@ -207,13 +207,13 @@ export function ClosestBody({ module, question, state, update, teams }: StagePro
         <span className="number-line-answer" style={{ left: `${at(answer)}%` }}>
           <span>{format(answer)}</span>
         </span>
-        {guesses.map((guess, index) => {
+        {guesses.map((guess) => {
           const team = teamById(guess.teamId)
           return team ? (
             <span
               key={guess.teamId}
               className="number-line-mark"
-              style={{ left: `${at(guess.value)}%`, '--team': team.color, '--lift': index % 2 } as CSSProperties}
+              style={{ left: `${at(guess.value)}%`, '--team': team.color } as CSSProperties}
             >
               {team.name[0]}
               <span className="number-line-value">{format(guess.value)}{unit}</span>
