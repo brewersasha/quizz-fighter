@@ -29,7 +29,7 @@ function revealText(module: GameModule, question: Question) {
       return `${Number.isFinite(value) ? formatNumber(value) : question.answer} ${question.unit ?? ''}`.trim()
     }
     case 'list':
-      return (question.acceptedAnswers ?? []).filter((answer) => answer.trim()).join(' · ')
+      return 'Раунд завершено'
     default:
       return question.answer
   }

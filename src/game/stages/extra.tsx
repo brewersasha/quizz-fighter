@@ -11,7 +11,6 @@ const format = formatNumber
 // ---------- 🧠 Назви якомога більше
 
 export function ListBody({ question, state, update, teams }: StageProps) {
-  const accepted = (question.acceptedAnswers ?? []).filter((answer) => answer.trim())
   const entries = listEntries(state.texts, teams.map((team) => team.id))
 
   if (!state.revealed) {
@@ -82,7 +81,7 @@ export function ListBody({ question, state, update, teams }: StageProps) {
   return (
     <div className="stage-stack">
       <StagePrompt text={question.prompt} />
-      <AnswerReveal text={`Правильні відповіді: ${accepted.join(' · ')}`} explanation={question.explanation} />
+      <AnswerReveal text="Раунд перевірено" explanation={question.explanation} />
       <div className="list-result-grid">
         {teams.map((team) => {
           const teamEntries = entries.filter((entry) => entry.teamId === team.id)

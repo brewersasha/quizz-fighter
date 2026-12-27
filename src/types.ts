@@ -66,8 +66,6 @@ export type Question = {
   image?: string
   /** clues: bad descriptions, opened one by one — worst first. */
   clues?: string[]
-  /** list: valid answers, one per line; each distinct match earns points. */
-  acceptedAnswers?: string[]
   /** music: a video played with the answer (e.g. the full ad); empty = the track's own YouTube video. */
   revealUrl?: string
   /** music: where fragments start, seconds. */

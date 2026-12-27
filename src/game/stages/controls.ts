@@ -118,7 +118,8 @@ function writtenFlow(props: StageProps, revealLabel?: string): StageControls['pr
 export const musicControls = (props: StageProps): StageControls => ({
   primary: writtenFlow(props),
   chip: awardChip(props),
-  timer: false,
+  timer: !props.state.revealed && props.state.phase !== 'answers',
+  timerLabel: 'Відповідь',
 })
 
 export function pixelControls(props: StageProps): StageControls {
@@ -134,10 +135,11 @@ export function pixelControls(props: StageProps): StageControls {
       // Everyone has answered early? Skip straight to their answers.
       secondary: hasWrittenAnswers(state) ? showTeamAnswers(props) : undefined,
       chip: awardChip(props),
-      timer: false,
+      timer: !state.revealed,
+      timerLabel: 'Відповідь',
     }
   }
-  return { primary: writtenFlow(props), chip: awardChip(props), timer: false }
+  return { primary: writtenFlow(props), chip: awardChip(props), timer: !state.revealed && state.phase !== 'answers', timerLabel: 'Відповідь' }
 }
 
 // ---------- clues: bad descriptions open one by one
@@ -154,10 +156,11 @@ export function cluesControls(props: StageProps): StageControls {
       },
       secondary: hasWrittenAnswers(state) ? showTeamAnswers(props) : undefined,
       chip: awardChip(props),
-      timer: false,
+      timer: !state.revealed && state.phase !== 'answers',
+      timerLabel: 'Відповідь',
     }
   }
-  return { primary: writtenFlow(props), chip: awardChip(props), timer: false }
+  return { primary: writtenFlow(props), chip: awardChip(props), timer: !state.revealed && state.phase !== 'answers', timerLabel: 'Відповідь' }
 }
 
 // ---------- headline
@@ -184,7 +187,8 @@ export function headlineControls(props: StageProps): StageControls {
           run: () => props.update((state) => ({ ...state, revealed: true, playerId: props.turnTeam?.id ?? props.teams[0]?.id })),
         },
     chip: null,
-    timer: false,
+    timer: !props.state.revealed,
+    timerLabel: 'Відповідь',
   }
 }
 
@@ -341,6 +345,7 @@ export function blitzControls(props: StageProps): StageControls {
               return { ...current, buzzes: [...buzzes, { teamId: team.id, at: Date.now() }] }
             }),
         },
-    timer: false,
+    timer: !state.revealed,
+    timerLabel: 'Бліц',
   }
 }

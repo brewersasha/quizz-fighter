@@ -287,7 +287,6 @@ export function questionIssues(mechanic: MechanicId, question: Question): string
   }
   if (mechanic === 'list') {
     if (!question.prompt.trim()) issues.push('Вкажіть тему або завдання')
-    if (!(question.acceptedAnswers ?? []).some((answer) => normalizeListAnswer(answer))) issues.push('Додайте хоча б одну правильну відповідь')
   }
   if (mechanic === 'draw' && !question.answer.trim()) issues.push('Вкажіть слово, яке треба намалювати')
   if (mechanic === 'blitz') {

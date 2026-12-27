@@ -44,7 +44,7 @@ export function newQuestion(module: GameModule): Question {
     case 'draw':
       return { ...base, prompt: 'Тварини', points: 200, timeLimit: 60 }
     case 'list':
-      return { ...base, prompt: 'Назвіть якомога більше…', acceptedAnswers: [], points: 100, timeLimit: 60 }
+      return { ...base, prompt: 'Назвіть якомога більше…', points: 100, timeLimit: 60 }
     case 'blitz':
       return { ...base, timeLimit: 0 }
     default:

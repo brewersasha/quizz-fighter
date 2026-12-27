@@ -222,12 +222,25 @@ function TimeField({ question, onChange, label = 'Час на відповідь
     <div className="field">
       <span className="field-label">{label}</span>
       <Segmented<number>
-        label="Час на відповідь"
+        label={label}
         size="sm"
         value={question.timeLimit}
         onChange={(timeLimit) => onChange({ timeLimit })}
         options={TIME_PRESETS.map((value) => ({ value, label: value ? `${value} с` : '∞' }))}
       />
+      <label className="field-inline-number">
+        <span className="field-hint">Власний час, секунд</span>
+        <input
+          type="number"
+          className="input input-narrow"
+          min={0}
+          step={1}
+          value={question.timeLimit}
+          aria-label={`${label}, секунд`}
+          onChange={(event) => onChange({ timeLimit: Math.max(0, Math.floor(Number(event.target.value) || 0)) })}
+        />
+      </label>
+      <span className="field-hint">0 — без обмеження часу.</span>
     </div>
   )
 }
@@ -285,6 +298,7 @@ function MechanicFields({
             </div>
             <PointsField question={question} onChange={onChange} label="Бали за перший фрагмент" />
           </div>
+          <TimeField question={question} onChange={onChange} />
           <FragmentsField
             label="Тривалість фрагментів, секунди · для всього модуля"
             fragments={module.settings.fragments}
@@ -335,6 +349,7 @@ function MechanicFields({
             onChange={(answer) => onChange({ answer })}
           />
           <PointsField question={question} onChange={onChange} label="Бали за перший крок" />
+          <TimeField question={question} onChange={onChange} />
         </>
       )
 
@@ -368,6 +383,7 @@ function MechanicFields({
             hint="Необов’язково. Показується над літерами."
             onChange={(prompt) => onChange({ prompt })}
           />
+          <TimeField question={question} onChange={onChange} />
         </>
       )
     }
@@ -449,6 +465,7 @@ function MechanicFields({
               onChange={(answer) => onChange({ answer })}
             />
           </div>
+          <TimeField question={question} onChange={onChange} />
         </>
       )
     }
@@ -463,18 +480,7 @@ function MechanicFields({
             placeholder="Назвіть якомога більше столиць Європи"
           />
           <div className="field">
-            <label htmlFor="question-accepted-answers" className="field-label">
-              Правильні відповіді <span className="field-hint">по одній у рядку</span>
-            </label>
-            <textarea
-              id="question-accepted-answers"
-              className="prompt-input"
-              rows={7}
-              value={(question.acceptedAnswers ?? []).join('\n')}
-              placeholder={'Київ\nПрага\nВаршава\n…'}
-              onChange={(event) => onChange({ acceptedAnswers: event.target.value.split('\n') })}
-            />
-            <span className="field-hint">Регістр і розділові знаки не враховуються. Дублікати в одній відповіді команди рахуються один раз.</span>
+            <p className="callout callout-accent">Правильні варіанти не задаються наперед — ведучий оцінює кожне слово під час раунду.</p>
           </div>
           <div className="field-grid">
             <PointsField question={question} onChange={onChange} label="Бали за кожну правильну відповідь" />
@@ -521,6 +527,7 @@ function MechanicFields({
             onChange={(answer) => onChange({ answer })}
           />
           <PointsField question={question} onChange={onChange} />
+          <TimeField question={question} onChange={onChange} />
         </>
       )
 

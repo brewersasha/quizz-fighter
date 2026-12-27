@@ -705,6 +705,13 @@ button.headline-word:hover {
   resize: vertical;
 }
 
+.field-inline-number {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
 .list-result-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));

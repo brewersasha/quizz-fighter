@@ -74,7 +74,7 @@ export function QuestionPreview({ module, question }: { module: GameModule; ques
           <>
             <Prompt text={question.prompt} fallback="Назвіть якомога більше відповідей" />
             <p className="field-hint">Відповіді вводять з телефона, кожну — з нового рядка.</p>
-            <Answer text={(question.acceptedAnswers ?? []).filter((answer) => answer.trim()).join(' · ')} />
+            <p className="field-hint">Ведучий перевіряє варіанти по одному після завершення раунду.</p>
             <p className="field-hint">
               {formatNumber(question.points)} балів за кожну правильну відповідь · {question.timeLimit ? `${question.timeLimit} с` : 'без обмеження часу'}
             </p>
