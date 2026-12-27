@@ -177,7 +177,7 @@ export function DegradedImage({
   }
 
   return (
-    <div className={`media-frame degraded degraded-${method}`} style={frameStyle}>
+    <div className={`media-frame degraded degraded-${method}${method === 'zoom' && image ? ' is-ready' : ''}`} style={frameStyle}>
       {method === 'sketch' && !revealed ? (
         <>
           <svg width="0" height="0" className="sr-only" aria-hidden="true">

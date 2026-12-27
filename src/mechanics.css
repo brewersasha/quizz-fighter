@@ -1651,9 +1651,12 @@ button.brand {
   background: #05060a;
 }
 
-.degraded-spotlight .degraded-img,
-.degraded-zoom .degraded-img {
+.degraded-spotlight .degraded-img {
   transition: transform 0.7s ease, mask-image 0.4s;
+}
+
+.degraded-zoom.is-ready .degraded-img {
+  transition: transform 0.7s ease;
 }
 
 .puzzle {
@@ -1850,12 +1853,12 @@ button.brand {
   position: relative;
   align-self: center;
   width: min(820px, 100%);
-  height: 110px;
+  height: 130px;
 }
 
 .number-line-axis {
   position: absolute;
-  top: 60px;
+  top: 80px;
   right: 0;
   left: 0;
   height: 4px;
@@ -1898,6 +1901,23 @@ button.brand {
   font-weight: 800;
   box-shadow: 0 1px 5px rgb(0 0 0 / 0.3);
   animation: pop 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+.number-line-value {
+  position: absolute;
+  top: 34px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 2px 6px;
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.75rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  box-shadow: 0 1px 4px rgb(0 0 0 / 0.35);
 }
 
 .closest-list {

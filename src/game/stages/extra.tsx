@@ -216,6 +216,7 @@ export function ClosestBody({ module, question, state, update, teams }: StagePro
               style={{ left: `${at(guess.value)}%`, '--team': team.color, '--lift': index % 2 } as CSSProperties}
             >
               {team.name[0]}
+              <span className="number-line-value">{format(guess.value)}{unit}</span>
             </span>
           ) : null
         })}
