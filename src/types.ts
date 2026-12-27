@@ -117,6 +117,7 @@ export type QuestionState = {
   /** list: host's sequential review cursor and per-answer verdicts. */
   listAnswers?: { id: string; teamId: string; answer: string; at: number }[]
   listCursor?: number
+  listReviewStarted?: boolean
   listVerdicts?: Record<string, boolean>
   /** clues: teams whose submitted answer matched automatically at the hint stage. */
   clueCorrect?: string[]

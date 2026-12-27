@@ -34,6 +34,21 @@ export function ListBody({ question, state, update, teams }: StageProps) {
 
   if (!state.revealed) {
     if (state.phase === 'answers') {
+      if (!state.listReviewStarted) {
+        return (
+          <div className="stage-stack">
+            {task}
+            <section className="list-review-pause" aria-live="polite">
+              <span className="list-review-pause-icon"><Icon name="pause" size={28} /></span>
+              <h2>Раунд завершено</h2>
+              <p>Пауза та підготовка до оцінювання варіантів.</p>
+              <strong>{entries.length} {entries.length === 1 ? 'варіант' : 'варіантів'} очікує на перевірку</strong>
+              <span className="muted">Переконайтеся, що всі відповіді надійшли. Щоб перейти до оцінювання, натисніть кнопку нижче.</span>
+            </section>
+          </div>
+        )
+      }
+
       const cursor = state.listCursor ?? 0
       const current = entries[cursor]
       const team = current ? teams.find((item) => item.id === current.teamId) : undefined

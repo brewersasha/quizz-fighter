@@ -255,22 +255,31 @@ export const closestControls = (props: StageProps): StageControls => ({
 // ---------- list naming round
 
 export function listControls(props: StageProps): StageControls {
-  const startReview = () =>
+  const stopRound = () =>
+    props.update((state) => {
+      return { ...state, phase: 'answers', listCursor: 0, listReviewStarted: false }
+    })
+
+  const beginReview = () =>
     props.update((state) => {
       const entries = listEntries(state.listAnswers)
-      return { ...state, phase: 'answers', listCursor: 0, revealed: entries.length === 0 }
+      return { ...state, listCursor: 0, listReviewStarted: true, revealed: entries.length === 0 }
     })
 
   return {
-    primary: props.state.revealed || props.state.phase === 'answers'
+    primary: props.state.revealed
       ? null
-      : props.state.phase !== 'question'
-        ? { label: 'Показати завдання · почати раунд', icon: 'play', run: () => props.update((state) => ({ ...state, phase: 'question' })) }
-        : { label: 'Завершити відповіді', icon: 'check', run: startReview },
+      : props.state.phase === 'answers'
+        ? props.state.listReviewStarted
+          ? null
+          : { label: 'Почати оцінювання', icon: 'check', run: beginReview }
+        : props.state.phase !== 'question'
+          ? { label: 'Показати завдання · почати раунд', icon: 'play', run: () => props.update((state) => ({ ...state, phase: 'question' })) }
+          : { label: 'Зупинити й перейти до оцінювання', icon: 'pause', run: stopRound },
     chip: null,
     timer: !props.state.revealed && props.state.phase === 'question',
     timerLabel: 'Називайте!',
-    onTimerEnd: startReview,
+    onTimerEnd: stopRound,
   }
 }
 

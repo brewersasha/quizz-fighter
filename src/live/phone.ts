@@ -117,7 +117,7 @@ export function phoneSync(ctx: PhoneContext | null, teams: Team[]): HostSync {
           const answers = (state.listAnswers ?? []).filter((entry) => entry.teamId === team.id).map((entry) => entry.answer)
           if (answers.length) byTeam[team.id] = { ...byTeam[team.id], answers }
         }
-        return result({ kind: 'lobby', title: 'Ведучий перевіряє відповіді', text: 'Слідкуйте за екраном гри 👀', emoji: meta.emoji })
+        return result({ kind: 'lobby', title: 'Раунд завершено', text: 'Ведучий готується перевірити відповіді. Слідкуйте за екраном 👀', emoji: meta.emoji })
       }
       if (module.answerMode === 'sequential') blockOthers()
       for (const team of teams) {
