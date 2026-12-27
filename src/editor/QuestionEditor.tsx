@@ -621,14 +621,16 @@ export function QuestionEditor({
           <ImageUploader
             label={
               <>
-                Зображення до питання <span className="field-hint">необов’язково</span>
+                {module.mechanic === 'list' ? 'Фон завдання раунду' : 'Зображення до питання'} <span className="field-hint">необов’язково</span>
               </>
             }
             value={question.image ?? ''}
             onChange={(image) => onChange({ image })}
           />
           <span className="field-hint">
-            {module.mechanic === 'draw'
+            {module.mechanic === 'list'
+              ? 'Буде фоном завдання на великому екрані під час раунду.'
+              : module.mechanic === 'draw'
               ? 'З’явиться на екрані після відповіді — щоб не підказати слово.'
               : 'Показується на екрані над питанням.'}
           </span>

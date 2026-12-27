@@ -113,15 +113,18 @@ export function phoneSync(ctx: PhoneContext | null, teams: Team[]): HostSync {
 
     case 'list':
       if (state.phase === 'answers') {
-        echo(state.texts)
+        for (const team of teams) {
+          const answers = (state.listAnswers ?? []).filter((entry) => entry.teamId === team.id).map((entry) => entry.answer)
+          if (answers.length) byTeam[team.id] = { ...byTeam[team.id], answers }
+        }
         return result({ kind: 'lobby', title: 'Ведучий перевіряє відповіді', text: 'Слідкуйте за екраном гри 👀', emoji: meta.emoji })
       }
       if (module.answerMode === 'sequential') blockOthers()
-      echo(state.texts)
       for (const team of teams) {
-        if (state.texts?.[team.id] !== undefined) byTeam[team.id] = { ...byTeam[team.id], locked: true }
+        const answers = (state.listAnswers ?? []).filter((entry) => entry.teamId === team.id).map((entry) => entry.answer)
+        if (answers.length) byTeam[team.id] = { answers }
       }
-      return result({ kind: 'list', qid: question.id, prompt: question.prompt, placeholder: 'Одна відповідь на рядок' })
+      return result({ kind: 'list', qid: question.id, prompt: question.prompt, placeholder: 'Введіть варіант', active: state.phase === 'question' })
 
     case 'draw': {
       if (!ctx.drawer) break
@@ -163,13 +166,21 @@ export function applySubmission(
     }
     case 'text': {
       const isList = module.mechanic === 'list'
-      const text = submission.value.slice(0, isList ? 3000 : 120)
+      const text = submission.value.slice(0, isList ? 100 : 120)
       if ((!WRITTEN_ANSWER_MECHANICS.includes(module.mechanic) && !isList) || state.phase === 'answers') return state
       if (module.mechanic === 'draw' && ctx.drawer?.id === teamId) return state
       if (module.mechanic !== 'draw' && module.answerMode === 'sequential' && ctx.turnTeam && ctx.turnTeam.id !== teamId) return state
       if (!text.trim()) return state
-      if (isList && state.texts?.[teamId] !== undefined) return state
-      if (isList) return { ...state, texts: { ...state.texts, [teamId]: text } }
+      if (isList) {
+        if (state.phase !== 'question') return state
+        const answer = text.trim().split(/[\r\n;]/)[0].trim().slice(0, 100)
+        if (!answer) return state
+        const answers = state.listAnswers ?? []
+        return {
+          ...state,
+          listAnswers: [...answers, { id: `${teamId}:${at}:${answers.length}`, teamId, answer, at }],
+        }
+      }
       if ((module.mechanic === 'clues' || module.mechanic === 'pixel') && state.texts?.[teamId] !== undefined) return state
 
       const alreadyCorrect = module.mechanic === 'clues' && state.clueCorrect?.includes(teamId)

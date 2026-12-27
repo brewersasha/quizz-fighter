@@ -257,16 +257,18 @@ export const closestControls = (props: StageProps): StageControls => ({
 export function listControls(props: StageProps): StageControls {
   const startReview = () =>
     props.update((state) => {
-      const entries = listEntries(state.texts, props.teams.map((team) => team.id))
+      const entries = listEntries(state.listAnswers)
       return { ...state, phase: 'answers', listCursor: 0, revealed: entries.length === 0 }
     })
 
   return {
     primary: props.state.revealed || props.state.phase === 'answers'
       ? null
-      : { label: 'Завершити відповіді', icon: 'check', run: startReview },
+      : props.state.phase !== 'question'
+        ? { label: 'Показати завдання · почати раунд', icon: 'play', run: () => props.update((state) => ({ ...state, phase: 'question' })) }
+        : { label: 'Завершити відповіді', icon: 'check', run: startReview },
     chip: null,
-    timer: !props.state.revealed && props.state.phase !== 'answers',
+    timer: !props.state.revealed && props.state.phase === 'question',
     timerLabel: 'Називайте!',
     onTimerEnd: startReview,
   }

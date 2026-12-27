@@ -11,7 +11,26 @@ const format = formatNumber
 // ---------- 🧠 Назви якомога більше
 
 export function ListBody({ question, state, update, teams }: StageProps) {
-  const entries = listEntries(state.texts, teams.map((team) => team.id))
+  const entries = listEntries(state.listAnswers)
+
+  const addHostAnswer = (teamId: string, value: string) => {
+    const answer = value.trim().slice(0, 100)
+    if (!answer || state.phase !== 'question') return
+    update((current) => {
+      const answers = current.listAnswers ?? []
+      const at = Date.now()
+      return { ...current, listAnswers: [...answers, { id: `${teamId}:${at}:${answers.length}`, teamId, answer, at }] }
+    })
+  }
+
+  const task = (
+    <div className={question.image ? 'list-task-hero has-image' : 'list-task-hero'}>
+      {question.image ? <img src={question.image} alt="" /> : null}
+      <div className="list-task-hero-content">
+        <StagePrompt kicker="Раунд · назвіть якомога більше" text={question.prompt} />
+      </div>
+    </div>
+  )
 
   if (!state.revealed) {
     if (state.phase === 'answers') {
@@ -25,7 +44,8 @@ export function ListBody({ question, state, update, teams }: StageProps) {
       const judge = (counted: boolean) =>
         update((previous) => {
           const reviewCursor = previous.listCursor ?? 0
-          const entry = listEntries(previous.texts, teams.map((item) => item.id))[reviewCursor]
+          const currentEntries = listEntries(previous.listAnswers)
+          const entry = currentEntries[reviewCursor]
           if (!entry || entry.id !== current.id || entry.id in (previous.listVerdicts ?? {})) return previous
           const awards = { ...previous.awards }
           if (counted) awards[entry.teamId] = (awards[entry.teamId] ?? 0) + question.points
@@ -35,13 +55,14 @@ export function ListBody({ question, state, update, teams }: StageProps) {
             awards,
             listCursor: nextCursor,
             listVerdicts: { ...previous.listVerdicts, [entry.id]: counted },
-            revealed: nextCursor >= listEntries(previous.texts, teams.map((item) => item.id)).length,
+            revealed: nextCursor >= currentEntries.length,
           }
         })
 
       return (
         <div className="stage-stack list-review">
-          <StagePrompt kicker={`Відповідь ${cursor + 1} з ${entries.length} · ${team.name}`} text={question.prompt} />
+          {task}
+          <span className="list-review-count">Відповідь {cursor + 1} з {entries.length} · {team.name}</span>
           <article className="list-review-answer" style={{ '--team': team.color } as CSSProperties}>
             <span className="muted">Варіант від команди</span>
             <strong>{current.answer}</strong>
@@ -57,30 +78,39 @@ export function ListBody({ question, state, update, teams }: StageProps) {
 
     return (
       <div className="stage-stack">
-        <StagePrompt kicker="Назвіть якомога більше за час" text={question.prompt} />
-        <TeamRows title="Відповіді команд · кожну з нового рядка" teams={teams} secret>
+        {task}
+        {state.phase === 'question' ? <TeamRows title="Варіанти команд" teams={teams} secret>
           {(team, hidden) => (
-            <textarea
-              className="input list-host-input"
-              rows={2}
-              style={{ filter: hidden ? 'blur(7px)' : undefined }}
-              aria-label={`Відповіді команди ${team.name}`}
-              value={state.texts?.[team.id] ?? ''}
-              placeholder="Відповіді…"
-              onChange={(event) =>
-                update((current) => ({ ...current, texts: { ...current.texts, [team.id]: event.target.value.slice(0, 3000) } }))
-              }
-            />
+            <div className="list-live-team">
+              <form className="list-host-entry" onSubmit={(event) => {
+                event.preventDefault()
+                const form = event.currentTarget
+                const input = form.elements.namedItem('answer')
+                if (input instanceof HTMLInputElement) {
+                  addHostAnswer(team.id, input.value)
+                  input.value = ''
+                }
+              }}>
+                <input name="answer" className="input list-host-input" aria-label={`Варіант від ${team.name}`} placeholder="Додати варіант…" />
+                <button type="submit" className="btn btn-secondary btn-sm">Додати</button>
+              </form>
+              <div className="list-live-answers">
+                {entries.filter((entry) => entry.teamId === team.id).map((entry) => (
+                  <span className="list-answer-chip" key={entry.id} style={{ filter: hidden ? 'blur(7px)' : undefined }}>{entry.answer}</span>
+                ))}
+              </div>
+            </div>
           )}
         </TeamRows>
-        <p className="field-hint center">Кожна правильна унікальна відповідь дає {format(question.points)} балів.</p>
+          : <p className="field-hint center">Завдання показано. Натисніть «Почати раунд», щоб відкрити введення та запустити таймер.</p>}
+        <p className="field-hint center">За кожен зарахований варіант команда отримає {format(question.points)} балів.</p>
       </div>
     )
   }
 
   return (
     <div className="stage-stack">
-      <StagePrompt text={question.prompt} />
+      {task}
       <AnswerReveal text="Раунд перевірено" explanation={question.explanation} />
       <div className="list-result-grid">
         {teams.map((team) => {

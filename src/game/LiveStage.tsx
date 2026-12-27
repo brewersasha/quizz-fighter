@@ -425,7 +425,7 @@ export function LiveStage({
             <ModuleIntro module={module} questionCount={moduleQuestionSteps.length} variant="stage" round={roundNumber} />
           ) : Body && stageProps ? (
             <>
-              {question?.image && illustrationVisible(module.mechanic, Boolean(questionState.revealed)) ? (
+              {question?.image && module.mechanic !== 'list' && illustrationVisible(module.mechanic, Boolean(questionState.revealed)) ? (
                 <div className="media-frame question-illustration">
                   <img src={question.image} alt="" />
                 </div>

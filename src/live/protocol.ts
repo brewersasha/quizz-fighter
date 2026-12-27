@@ -11,7 +11,7 @@ export type PhoneScreen =
   | { kind: 'options'; qid: string; prompt: string; options: string[] }
   | { kind: 'text'; qid: string; prompt: string; placeholder: string }
   | { kind: 'number'; qid: string; prompt: string; unit: string }
-  | { kind: 'list'; qid: string; prompt: string; placeholder: string }
+  | { kind: 'list'; qid: string; prompt: string; placeholder: string; active: boolean }
   | { kind: 'bet'; qid: string; prompt: string; secret: boolean }
   | { kind: 'draw'; qid: string; drawerId: string; prompt: string }
   | { kind: 'buzz'; qid: string; prompt: string }
@@ -21,6 +21,8 @@ export type PhoneScreen =
 export type TeamPrivate = {
   /** What the host has recorded for this team, echoed back so the phone shows the accepted answer. */
   value?: string
+  /** Accepted list entries, echoed to that team's phone. */
+  answers?: string[]
   /** The answer is locked and cannot be changed (pixel and bad-description mechanics). */
   locked?: boolean
   maxBet?: number

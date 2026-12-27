@@ -115,6 +115,7 @@ export type QuestionState = {
   /** pixel, clues: points locked in when each team's first written answer arrived. */
   textPoints?: Record<string, number>
   /** list: host's sequential review cursor and per-answer verdicts. */
+  listAnswers?: { id: string; teamId: string; answer: string; at: number }[]
   listCursor?: number
   listVerdicts?: Record<string, boolean>
   /** clues: teams whose submitted answer matched automatically at the hint stage. */

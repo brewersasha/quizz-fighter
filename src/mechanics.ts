@@ -196,32 +196,8 @@ export const DEFAULT_SETTINGS: ModuleSettings = {
 
 export const normalize = (text: string) => text.trim().toLowerCase().replace(/\s+/g, ' ')
 
-/** Exact, case- and punctuation-insensitive matching for list answers. */
-export function normalizeListAnswer(text: string) {
-  return text
-    .normalize('NFD')
-    .replace(/\p{M}/gu, '')
-    .toLocaleLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
-    .trim()
-    .replace(/\s+/g, ' ')
-}
-
-/** Unique submitted entries in team order; used for host adjudication and scoring. */
-export function listEntries(texts: Record<string, string> | undefined, teamIds: string[]) {
-  return teamIds.flatMap((teamId) => {
-    const seen = new Set<string>()
-    return (texts?.[teamId] ?? '')
-      .split(/[\n;]+/)
-      .flatMap((raw) => {
-        const answer = raw.trim().replace(/^(?:[-*•]\s*|\d+[.)]\s*)/, '')
-        const key = normalizeListAnswer(answer)
-        if (!key || seen.has(key)) return []
-        seen.add(key)
-        return [{ id: `${teamId}::${key}`, teamId, answer }]
-      })
-  })
-}
+/** Host adjudication order is the order in which individual entries were received. */
+export const listEntries = (answers: QuestionState['listAnswers']) => answers ?? []
 
 /** Steps a host can reveal before the answer (music fragments, picture stages). */
 /** The bad descriptions that actually have text. */
@@ -404,7 +380,7 @@ export function answerMatches(text: string, answer: string) {
  * Mechanics that take an optional illustration in `question.image`. Classic, wager and final
  * already have a media field; in pixel and video the picture/clip is the question itself.
  */
-export const ILLUSTRATED_MECHANICS: MechanicId[] = ['music', 'clues', 'headline', 'closest', 'draw', 'blitz']
+export const ILLUSTRATED_MECHANICS: MechanicId[] = ['music', 'clues', 'headline', 'closest', 'draw', 'blitz', 'list']
 
 /** Draw shows its illustration only after the reveal — before it, a picture would give the word away. */
 export const illustrationVisible = (mechanic: MechanicId, revealed: boolean) =>

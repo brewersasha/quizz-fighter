@@ -705,6 +705,92 @@ button.headline-word:hover {
   resize: vertical;
 }
 
+.list-live-team {
+  display: grid;
+  gap: 8px;
+  width: 100%;
+}
+
+.list-host-entry {
+  display: flex;
+  gap: 8px;
+}
+
+.list-host-entry .list-host-input {
+  flex: 1;
+}
+
+.list-live-answers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.list-answer-chip {
+  padding: 4px 8px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface-2);
+  overflow-wrap: anywhere;
+}
+
+.list-task-hero {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 180px;
+  overflow: hidden;
+  border: 3px solid var(--ink);
+  border-radius: 10px;
+  background: var(--surface-2);
+  box-shadow: 5px 5px 0 var(--ink);
+}
+
+.list-task-hero.has-image {
+  min-height: clamp(240px, 42vh, 480px);
+  color: #fff;
+}
+
+.list-task-hero > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.list-task-hero.has-image::after {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgb(0 0 0 / 68%), rgb(0 0 0 / 25%));
+  content: '';
+}
+
+.list-task-hero-content {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  padding: clamp(20px, 5vw, 48px);
+}
+
+.list-task-hero .question-prompt {
+  margin: 0;
+  font-size: clamp(1.8rem, 5vw, 3.8rem);
+  text-wrap: balance;
+}
+
+.list-task-hero.has-image .question-prompt,
+.list-task-hero.has-image .stage-kicker {
+  color: #fff;
+  text-shadow: 0 2px 12px rgb(0 0 0 / 60%);
+}
+
+.list-review-count {
+  color: var(--muted);
+  font-weight: 700;
+  text-align: center;
+}
+
 .field-inline-number {
   display: flex;
   align-items: center;

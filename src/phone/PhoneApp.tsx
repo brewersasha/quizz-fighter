@@ -171,38 +171,47 @@ function ListAnswerScreen({
   placeholder,
   mine,
   onSend,
+  active,
 }: {
   prompt: string
   placeholder: string
   mine: TeamPrivate | null
   onSend: (value: string) => void
+  active: boolean
 }) {
   const [value, setValue] = useState(mine?.value ?? '')
-  const locked = Boolean(mine?.locked)
+  const answers = mine?.answers ?? []
   return (
-    <form
-      className="ph-stack"
-      onSubmit={(event) => {
-        event.preventDefault()
-        if (!locked && value.trim()) onSend(value.trim())
-      }}
-    >
+    <div className="ph-stack">
       <p className="ph-prompt">{prompt}</p>
-      <p className="ph-muted">Кожну відповідь введіть з нового рядка.</p>
-      <textarea
-        className="ph-input ph-list-input"
-        value={locked ? mine?.value ?? value : value}
-        rows={8}
-        maxLength={3000}
-        disabled={locked}
-        placeholder={placeholder}
-        onChange={(event) => setValue(event.target.value)}
-      />
-      <button type="submit" className="ph-btn" disabled={locked || !value.trim()}>
-        Надіслати список
-      </button>
-      {locked ? <p className="ph-accepted">✓ Список отримано — змінити його не можна</p> : null}
-    </form>
+      {!active ? <p className="ph-waiting">Завдання почнеться після сигналу ведучого.</p> : (
+        <>
+          <p className="ph-muted">Введіть варіант і натисніть Enter або кнопку. Кожне слово зафіксується окремо.</p>
+          <form onSubmit={(event) => {
+            event.preventDefault()
+            if (!value.trim()) return
+            onSend(value.trim())
+            setValue('')
+          }}>
+            <div className="ph-input-row">
+              <input
+                className="ph-input"
+                value={value}
+                maxLength={100}
+                autoComplete="off"
+                placeholder={placeholder}
+                onChange={(event) => setValue(event.target.value)}
+              />
+            </div>
+            <button type="submit" className="ph-btn" disabled={!value.trim()}>Додати варіант</button>
+          </form>
+          <section className="ph-list-answers" aria-label="Надіслані варіанти">
+            <strong>Зафіксовано: {answers.length}</strong>
+            {answers.map((answer, index) => <div className="ph-list-answer" key={`${index}:${answer}`}>{answer}</div>)}
+          </section>
+        </>
+      )}
+    </div>
   )
 }
 
@@ -353,6 +362,7 @@ function ScreenView({ view, send }: { view: View; send: Send }) {
           prompt={screen.prompt}
           placeholder={screen.placeholder}
           mine={mine}
+          active={screen.active}
           onSend={(value) => submit(screen.qid)({ kind: 'text', value })}
         />
       )
